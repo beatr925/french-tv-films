@@ -1,6 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { Check, Eye, Heart, ListVideo, Share2 } from "lucide-react";
 import { DramaWatchPanel } from "@/components/DramaWatchPanel";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
@@ -10,20 +16,28 @@ import type { Drama } from "@/lib/drama-types";
 
 export const Route = createFileRoute("/drama/$slug")({
   loader: async ({ context, params }) => {
-    const page = await context.queryClient.ensureQueryData(dramaPageQuery(params.slug));
+    const page = await context.queryClient.ensureQueryData(
+      dramaPageQuery(params.slug),
+    );
     if (!page) throw notFound();
     return page;
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Drama not found | Shortical" }, { name: "robots", content: "noindex" }],
+        meta: [
+          { title: "Drama not found | Shortical" },
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
     const { drama } = loaderData;
     const path = `/drama/${params.slug}`;
     const title = `${drama.title} — Watch Full Episodes | Shortical`;
-    const description = truncateText(`${genreLead(drama)} ${drama.description}`, 158);
+    const description = truncateText(
+      `${genreLead(drama)} ${drama.description}`,
+      158,
+    );
     return {
       meta: [
         { title },
@@ -57,8 +71,17 @@ export const Route = createFileRoute("/drama/$slug")({
                 "@type": "BreadcrumbList",
                 itemListElement: [
                   { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-                  { "@type": "ListItem", position: 2, name: "Browse", item: "/browse" },
-                  { "@type": "ListItem", position: 3, name: drama.title },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: "Browse",
+                    item: "/browse",
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 3,
+                    name: drama.title,
+                  },
                 ],
               },
             ],
@@ -82,36 +105,60 @@ function genreLead(drama: Drama): string {
 function DramaDetailPage() {
   const { slug } = Route.useParams();
   const { data } = useSuspenseQuery(dramaPageQuery(slug));
+  const [selectedEpisode, setSelectedEpisode] = useState(1);
+
   if (!data) return null;
   const { drama, related } = data;
+
+  const handleSelectEpisode = (epNumber: number) => {
+    setSelectedEpisode(epNumber);
+    document
+      .getElementById("watch-player")
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
   return (
     <PageShell>
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-foreground/50">
           <li>
-            <Link to="/" className="transition-colors hover:text-ink-foreground">
+            <Link
+              to="/"
+              className="transition-colors hover:text-ink-foreground"
+            >
               Home
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link to="/browse" className="transition-colors hover:text-ink-foreground">
+            <Link
+              to="/browse"
+              className="transition-colors hover:text-ink-foreground"
+            >
               Browse
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="min-w-0 truncate text-ink-foreground/80" aria-current="page">
+          <li
+            className="min-w-0 truncate text-ink-foreground/80"
+            aria-current="page"
+          >
             {drama.title}
           </li>
         </ol>
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-12">
-        <DramaWatchPanel drama={drama} />
+        <DramaWatchPanel
+          drama={drama}
+          selectedEpisode={selectedEpisode}
+          onSelectEpisode={handleSelectEpisode}
+        />
 
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold leading-tight sm:text-3xl md:text-4xl">{drama.title}</h1>
+          <h1 className="text-2xl font-bold leading-tight sm:text-3xl md:text-4xl">
+            {drama.title}
+          </h1>
 
           {drama.genres.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="Genres">
@@ -126,21 +173,32 @@ function DramaDetailPage() {
             </ul>
           )}
 
-          <p className="mt-5 max-w-3xl leading-relaxed text-ink-foreground/80">{drama.description}</p>
+          <p className="mt-5 max-w-3xl leading-relaxed text-ink-foreground/80">
+            {drama.description}
+          </p>
 
           <dl className="mt-6 flex flex-wrap gap-3">
             {drama.episodes !== undefined && (
-              <Stat icon={<ListVideo className="h-4 w-4" aria-hidden="true" />} label="Episodes">
+              <Stat
+                icon={<ListVideo className="h-4 w-4" aria-hidden="true" />}
+                label="Episodes"
+              >
                 {drama.episodes}
               </Stat>
             )}
             {drama.viewCount !== undefined && (
-              <Stat icon={<Eye className="h-4 w-4" aria-hidden="true" />} label="Views">
+              <Stat
+                icon={<Eye className="h-4 w-4" aria-hidden="true" />}
+                label="Views"
+              >
                 {formatCount(drama.viewCount)}
               </Stat>
             )}
             {drama.likeCount !== undefined && (
-              <Stat icon={<Heart className="h-4 w-4" aria-hidden="true" />} label="Likes">
+              <Stat
+                icon={<Heart className="h-4 w-4" aria-hidden="true" />}
+                label="Likes"
+              >
                 {formatCount(drama.likeCount)}
               </Stat>
             )}
@@ -156,18 +214,31 @@ function DramaDetailPage() {
                 <h2 id="episodes-heading" className="text-lg font-bold md:text-xl">
                   Episodes
                 </h2>
-                <p className="text-xs text-ink-foreground/50">Not available to watch yet</p>
+                <p className="text-xs text-ink-foreground/50">
+                  Select an episode to load stream
+                </p>
               </div>
               <ol className="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10 xl:grid-cols-12">
-                {Array.from({ length: drama.episodes }, (_, index) => (
-                  <li
-                    key={index}
-                    className="flex h-10 items-center justify-center rounded-md bg-ink-foreground/5 text-sm font-medium text-ink-foreground/40"
-                    aria-label={`Episode ${index + 1}, coming soon`}
-                  >
-                    {index + 1}
-                  </li>
-                ))}
+                {Array.from({ length: drama.episodes }, (_, index) => {
+                  const epNum = index + 1;
+                  const isActive = epNum === selectedEpisode;
+                  return (
+                    <li key={epNum}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectEpisode(epNum)}
+                        aria-current={isActive ? "true" : undefined}
+                        className={`flex h-10 w-full items-center justify-center rounded-md text-sm font-medium transition-colors ${
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/20"
+                        }`}
+                      >
+                        {epNum}
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
             </section>
           )}
@@ -182,7 +253,11 @@ function DramaDetailPage() {
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
             {related.map((item) => (
               <li key={item.slug}>
-                <Link to="/drama/$slug" params={{ slug: item.slug }} className="group block">
+                <Link
+                  to="/drama/$slug"
+                  params={{ slug: item.slug }}
+                  className="group block"
+                >
                   <div className="aspect-[3/4] overflow-hidden rounded-lg bg-ink-foreground/5">
                     <img
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -199,8 +274,12 @@ function DramaDetailPage() {
                 </Link>
                 <p className="mt-1 text-[11px] text-ink-foreground/40">
                   {[
-                    item.viewCount !== undefined ? `${formatCount(item.viewCount)} views` : null,
-                    item.episodes !== undefined ? `${item.episodes} episodes` : null,
+                    item.viewCount !== undefined
+                      ? `${formatCount(item.viewCount)} views`
+                      : null,
+                    item.episodes !== undefined
+                      ? `${item.episodes} episodes`
+                      : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -218,18 +297,30 @@ function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-ink font-sans text-ink-foreground">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 py-6 text-left md:px-[4vw] md:py-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 py-6 text-left md:px-[4vw] md:py-10">
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );
 }
 
-function Stat({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+function Stat({
+  icon,
+  label,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3 rounded-lg bg-ink-foreground/5 px-4 py-3">
       <span className="text-primary">{icon}</span>
       <div>
-        <dt className="text-[11px] uppercase tracking-wide text-ink-foreground/50">{label}</dt>
+        <dt className="text-[11px] uppercase tracking-wide text-ink-foreground/50">
+          {label}
+        </dt>
         <dd className="text-sm font-semibold">{children}</dd>
       </div>
     </div>
@@ -250,7 +341,7 @@ function ShareButton({ title }: { title: string }) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // The visitor closed the share sheet or the browser blocked copying: nothing to do.
+      // Visitor cancelled share or clipboard access was denied.
     }
   }
 
@@ -260,7 +351,11 @@ function ShareButton({ title }: { title: string }) {
       onClick={() => void share()}
       className="inline-flex items-center gap-2 rounded-md bg-ink-foreground/10 px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-ink-foreground/20"
     >
-      {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
+      {copied ? (
+        <Check className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Share2 className="h-4 w-4" aria-hidden="true" />
+      )}
       {copied ? "Link copied" : "Share"}
     </button>
   );
@@ -271,7 +366,9 @@ function DramaNotFound() {
     <PageShell>
       <div className="mx-auto max-w-md py-20 text-center">
         <h1 className="text-2xl font-bold">We couldn't find that drama</h1>
-        <p className="mt-3 text-sm text-ink-foreground/60">It may have been removed, or the link is incorrect.</p>
+        <p className="mt-3 text-sm text-ink-foreground/60">
+          It may have been removed, or the link is incorrect.
+        </p>
         <Link
           to="/browse"
           className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-strong"
@@ -289,7 +386,9 @@ function DramaError({ reset }: ErrorComponentProps) {
     <PageShell>
       <div className="mx-auto max-w-md py-20 text-center">
         <h1 className="text-2xl font-bold">This drama didn't load</h1>
-        <p className="mt-3 text-sm text-ink-foreground/60">Something went wrong on our end. Please try again.</p>
+        <p className="mt-3 text-sm text-ink-foreground/60">
+          Something went wrong on our end. Please try again.
+        </p>
         <button
           type="button"
           onClick={() => {
