@@ -42,7 +42,7 @@ export function DramaWatchPanel({
         setSource(resolved);
         if (!resolved?.url) {
           setStreamError(
-            "No active stream URL returned by upstream source for this episode yet.",
+            "Episodes coming soon.",
           );
         }
       })
