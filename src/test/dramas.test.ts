@@ -3,7 +3,12 @@ import { createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { formatCount } from "@/lib/drama-format";
-import { findDrama, findRelatedDramas } from "@/lib/dramas.server";
+import {
+  findDrama,
+  findRelatedDramas,
+  resolveDramaDetails,
+  resolveEpisodeSource,
+} from "@/lib/dramas.server";
 import { routeTree } from "@/routeTree.gen";
 
 describe("drama pages", () => {
@@ -27,6 +32,13 @@ describe("drama pages", () => {
     for (const item of related) {
       expect(item.genres.some((genre) => drama.genres.includes(genre))).toBe(true);
     }
+  });
+
+  it("lists episodes but plays nothing while no licensed source is set", async () => {
+    const drama = await resolveDramaDetails("crown-of-scars-250");
+    expect(drama?.episodeList).toHaveLength(17);
+    expect(drama?.episodeList?.some((episode) => episode.source)).toBe(false);
+    expect(await resolveEpisodeSource("crown-of-scars-250", 1)).toBeNull();
   });
 
   it("shows counts the way the site does", () => {

@@ -41,5 +41,6 @@ use the editor.
 - The catalogue lives in `src/lib/dramas.server.ts` and is read only through `getDramaPage` in `src/lib/dramas.functions.ts`. Why: keeps the whole list out of the browser bundle; move it to a database table once it grows or episodes get video sources.
 - `src/routes/drama.$slug.tsx` is hand-built (not imported markup) and uses `SiteHeader`/`SiteFooter` plus the `ink-*` and `primary` tokens in `src/styles.css`. Why: imported pages carry their own captured CSS, which is absent here.
 - Video playback plugs into `src/components/DramaWatchPanel.tsx`. Why: one seam for the player once a licensed source exists.
+- The streaming provider's address comes only from the `DRAMA_UPSTREAM_URL` secret, and a drama is looked up there only by its own `sourceId`; never hard-code provider hosts. Why: playback must come from a source the owner has licensed.
 - Imported cards reach the detail page through `use-imported-site-controls.ts` (Play buttons and `/drama/` links). Why: imported markup stays untouched.
 
