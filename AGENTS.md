@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported site (shortical.com)
+
+- Imported pages stay as markup in their own route file under `src/routes/`; do not split a page across files. Why: the importer re-adds pages by route and expects that layout.
+- Controls the import ships as plain buttons (header and menu navigation, phone menu, cookie notice) are wired in `src/hooks/use-imported-site-controls.ts`; stateful sections are rebuilt as components in `src/components/` (e.g. `HeroCarousel`). Why: one place for behavior instead of handlers scattered through generated markup.
+- Imported media lives in `public/site-assets/`. Why: matches the paths the importer writes.
+- Use Tailwind v4 names (`bg-linear-to-*`) in imported markup. Why: v3 gradient classes render nothing here.
