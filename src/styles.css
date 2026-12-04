@@ -154,3 +154,38 @@
     color: var(--color-foreground);
   }
 }
+
+/* site-import tokens: begin (generated; re-import replaces this block) */
+/* Imported clone roles use prefixed Tailwind utilities
+   (bg-site-import-primary, text-site-import-foreground, …); edit the
+   --site-import-* variables to restyle the clone. Unprefixed roles theme new UI. */
+:root {
+  --background: oklch(1 0 0);
+  --site-import-background: oklch(1 0 0);
+  --foreground: oklch(0.32052 0.04134 246.65);
+  --site-import-foreground: oklch(0.32052 0.04134 246.65);
+  --primary: oklch(0.62505 0.24925 9.19);
+  --site-import-primary: oklch(0.62505 0.24925 9.19);
+  --primary-foreground: oklch(0.985 0 0);
+  --site-import-primary-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.62895 0.24768 7.29 / 0.88);
+  --site-import-accent: oklch(0.62895 0.24768 7.29 / 0.88);
+  --card: oklch(1 0 0 / 0.1);
+  --site-import-card: oklch(1 0 0 / 0.1);
+  --muted: oklch(1 0 0 / 0.05);
+  --site-import-muted: oklch(1 0 0 / 0.05);
+}
+/* Design tokens captured from the imported site, registered as Tailwind
+   utilities (bg-<name>, text-<name>, font-<name>). var() values live in
+   the imported stylesheet's :root. */
+@theme inline {
+  --font-sans: Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-site-import-background: var(--site-import-background);
+  --color-site-import-foreground: var(--site-import-foreground);
+  --color-site-import-primary: var(--site-import-primary);
+  --color-site-import-primary-foreground: var(--site-import-primary-foreground);
+  --color-site-import-accent: var(--site-import-accent);
+  --color-site-import-card: var(--site-import-card);
+  --color-site-import-muted: var(--site-import-muted);
+}
+/* site-import tokens: end */
