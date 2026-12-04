@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/newsroom.css?raw";
+import { useImportedSiteControls } from "../hooks/use-imported-site-controls";
 
 export const Route = createFileRoute("/newsroom")({
   head: () => ({ meta: [{ title: "Shortical — Watch Free Vertical Short Dramas Online" }] }),
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/newsroom")({
 
 function Index() {
   useImportedLayout();
+  useImportedSiteControls();
   return (
     <>
       <style>{capturedCSS}</style>
@@ -418,7 +420,7 @@ function Index() {
 
 function ImportedHeader() {
   return (
-    <header className={"fixed top-0 \x69nset-x-0 z-50 transition-all \x64uration-300 \x62g-gradient-to-b \x66rom-black/\x380 \x74o-transparent"} data-site-import-scroll-header={"{\"desktop\":{\"added\":[\"bg-[#0a0a0a]/95\",\"backdrop-blur-md\",\"shadow-lg\"],\"removed\":[\"bg-gradient-to-b\",\"from-black/80\",\"to-transparent\"],\"threshold\":648},\"mobile\":{\"added\":[\"bg-[#0a0a0a]/95\",\"backdrop-blur-md\",\"shadow-lg\"],\"removed\":[\"bg-gradient-to-b\",\"from-black/80\",\"to-transparent\"],\"threshold\":633}}"}>
+    <header className={"fixed top-0 \x69nset-x-0 z-50 transition-all \x64uration-300 \x62g-linear-to-b \x66rom-black/\x380 \x74o-transparent"} data-site-import-scroll-header={"{\"desktop\":{\"added\":[\"bg-[#0a0a0a]/95\",\"backdrop-blur-md\",\"shadow-lg\"],\"removed\":[\"bg-gradient-to-b\",\"from-black/80\",\"to-transparent\"],\"threshold\":648},\"mobile\":{\"added\":[\"bg-[#0a0a0a]/95\",\"backdrop-blur-md\",\"shadow-lg\"],\"removed\":[\"bg-gradient-to-b\",\"from-black/80\",\"to-transparent\"],\"threshold\":633}}"}>
       <div className={"max-w-[1640px] \x6dx-auto flex items-center justify-between \x70x-4 \x6dd:\x70x-[\x34vw] h-14 \x6dd:\x68-16"}>
         <div className="flex items-center gap-10 shrink-0">
           <button className="flex items-center gap-2 shrink-0" type="button">
@@ -442,7 +444,7 @@ function ImportedHeader() {
             </svg>
           </button>
           <button className={"w-11 h-11 flex items-center justify-center \x68over:\x62g-white/\x310 rounded-full transition-colors"} aria-label="Sign in" type="button">
-            <div className={"w-8 h-8 rounded-full \x62g-gradient-to-br \x66rom-[#\x6670367] \x74o-[#\x37a0fff] flex items-center justify-center"}>
+            <div className={"w-8 h-8 rounded-full \x62g-linear-to-br \x66rom-[#\x6670367] \x74o-[#\x37a0fff] flex items-center justify-center"}>
               <svg className="w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
