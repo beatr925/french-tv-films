@@ -1,45 +1,53 @@
 import { useState, type CSSProperties } from "react";
+import { Link } from "@tanstack/react-router";
 
-type Slide = { title: string; description: string; image: string };
+type Slide = { slug: string; title: string; description: string; image: string };
 
 const SLIDES: Slide[] = [
   {
+    slug: "owned-by-the-wolf-2250",
     title: "Owned by the Wolf",
     description:
       "Sold to save her father, Sarah becomes the Alpha's bride. Fear turns into an unforgettable romance.",
     image: "/site-assets/9d640391e4610df1.webp",
   },
   {
+    slug: "room-service-193",
     title: "Room Service",
     description:
       "An unexpected pregnancy binds a struggling young woman to an icy billionaire whose heart may be the hardest prize of all.",
     image: "/site-assets/b7b76b874c30218b.webp",
   },
   {
+    slug: "the-shoguns-secret-weapon-232",
     title: "The Shogun's Secret Weapon",
     description:
       "When Shogun Masanori is assassinated, legendary warrior Kage-Yari hides as a servant to guard his crippled heir. As rival clans close in, she must fight in a brutal tournament without revealing her true identity.",
     image: "/site-assets/3b4c6e00257c3898.webp",
   },
   {
+    slug: "my-fake-mate-is-the-alpha-i-hate-216",
     title: "My Fake Mate Is the Alpha I Hate",
     description:
       "She hated the Alpha who ruined her life. Now she must pretend to be his mate. A dangerous romance of desire, rivalry, and a wolf awakening.",
     image: "/site-assets/ad982874f788b568.webp",
   },
   {
+    slug: "bittersweet-symphony-180",
     title: "Bittersweet Symphony",
     description:
       "Eddie thought he was leaving it all behind… until secrets, betrayal, and fire changed everything. One love. One unforgettable story.",
     image: "/site-assets/bca7076f058c4685.webp",
   },
   {
+    slug: "the-cruise-empires-final-boss-214",
     title: "The Cruise Empire's Final Boss",
     description:
       "A cruise heiress marries a mysterious stranger for revenge on her cheating husband. Both are hiding who they really are. Neither believes the other's wild claims. But behind the lies, something real starts to grow.",
     image: "/site-assets/shortical-214-hero.webp",
   },
   {
+    slug: "bound-by-fire-2150",
     title: "Bound by Fire",
     description:
       "After eight years at war, Prince Chris returns home to find the woman he once loved sentenced to death — and a daughter he never knew existed. With Queen Maggie's iron grip tightening and young Zoe's powers impossible to hide, Chris must choose between the crown he was born to wear and the family he was never meant to have.",
@@ -148,7 +156,9 @@ export function HeroCarousel() {
                 }}
               >
                 {offset === 0 && (
-                  <button
+                  <Link
+                    to="/drama/$slug"
+                    params={{ slug: slide.slug }}
                     className="items-center w-fit"
                     style={{
                       background: "rgb(255, 255, 255)",
@@ -161,14 +171,15 @@ export function HeroCarousel() {
                       fontSize: "13px",
                       fontWeight: 700,
                       padding: "8px 16px",
+                      textDecoration: "none",
                     }}
-                    type="button"
+                    onClick={(event) => event.stopPropagation()}
                   >
                     <svg fill="currentColor" height="12" viewBox="0 0 20 20" width="12" aria-hidden="true">
                       <path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.841z" />
                     </svg>
                     Play Now
-                  </button>
+                  </Link>
                 )}
               </div>
             </div>

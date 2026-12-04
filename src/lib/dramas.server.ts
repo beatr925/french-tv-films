@@ -2773,10 +2773,16 @@ export function findDrama(slug: string): Drama | undefined {
 /** Other dramas sharing a genre with this one, closest matches first. */
 export function findRelatedDramas(drama: Drama, limit: number): Drama[] {
   const genres = new Set(drama.genres);
-  return DRAMAS.filter((other) => other.slug !== drama.slug)
-    .map((other) => ({ other, shared: other.genres.filter((genre) => genres.has(genre)).length }))
+  // The catalogue lists a few dramas under two addresses; show each title once.
+  const seenTitles = new Set([drama.title]);
+  return DRAMAS.map((other) => ({ other, shared: other.genres.filter((genre) => genres.has(genre)).length }))
     .filter((entry) => entry.shared > 0)
     .sort((a, b) => b.shared - a.shared || (b.other.viewCount ?? 0) - (a.other.viewCount ?? 0))
+    .filter((entry) => {
+      if (seenTitles.has(entry.other.title)) return false;
+      seenTitles.add(entry.other.title);
+      return true;
+    })
     .slice(0, limit)
     .map((entry) => entry.other);
 }

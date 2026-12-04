@@ -16,9 +16,14 @@ function isPageLabel(label: string): label is keyof typeof PAGE_BY_LABEL {
   return label in PAGE_BY_LABEL;
 }
 
+function dramaSlugOf(link: HTMLAnchorElement): string | null {
+  const slug = (link.getAttribute("href") ?? "").slice("/drama/".length).split(/[?#]/)[0] ?? "";
+  return slug.length > 0 ? decodeURIComponent(slug) : null;
+}
+
 /**
  * Wires the controls the imported markup ships as plain buttons: header and
- * menu navigation, the phone menu drawer and the cookie notice.
+ * menu navigation, the phone menu drawer, the cookie notice and drama cards.
  */
 export function useImportedSiteControls() {
   const navigate = useNavigate();
@@ -50,6 +55,17 @@ export function useImportedSiteControls() {
         setMenuOpen(false);
         return;
       }
+      // Drama titles are plain links in the imported markup: open them without a full reload.
+      const dramaLink = target.closest<HTMLAnchorElement>('a[href^="/drama/"]');
+      if (dramaLink) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        const slug = dramaSlugOf(dramaLink);
+        if (slug) {
+          event.preventDefault();
+          void navigate({ to: "/drama/$slug", params: { slug } });
+        }
+        return;
+      }
       const button = target.closest("button");
       if (!button) return;
       const label = button.getAttribute("aria-label") ?? button.textContent?.trim() ?? "";
@@ -67,6 +83,13 @@ export function useImportedSiteControls() {
       }
       if (label === "Close menu") {
         setMenuOpen(false);
+        return;
+      }
+      // A card's poster and Play button open the drama its title links to.
+      if (label.startsWith("Play ")) {
+        const cardLink = button.closest(".group")?.querySelector<HTMLAnchorElement>('a[href^="/drama/"]');
+        const slug = cardLink ? dramaSlugOf(cardLink) : null;
+        if (slug) void navigate({ to: "/drama/$slug", params: { slug } });
         return;
       }
       const inHeader = button.closest("header") !== null;
