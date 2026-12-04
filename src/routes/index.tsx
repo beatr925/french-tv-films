@@ -45,11 +45,11 @@ function Index() {
                   <div className={"[&]:absolute [inset:0px] [&]:flex-col [&]:justify-end [&]:items-center [padding:16px_14px]"} style={{ background: "linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 45%, transparent 70%)", display: "flex" }} />
                 </div>
                 <div className={"[&]:absolute [top:50%] [left:50%] w-[340px] [z-index:0] [transition:transform_500ms_cubic-bezier(0.23,_1,_0.32,_1),_opacity_400ms] [overflow:hidden]"} style={{ height: "453px", opacity: "0", cursor: "pointer", transform: "translateX(calc(-50% + 0px)) translateY(-50%) translateZ(-150px) scale(0.5) rotateY(0deg)", transformStyle: "preserve-3d", borderRadius: "20px", boxShadow: "rgba(0, 0, 0, 0.7) 0px 4px 20px" } as CSSProperties}>
-                  <img className={"[width:100%] [&]:object-cover"} style={{ height: "100%", display: "block" }} alt="The Cruise Empire's Final Boss" draggable="false" loading="lazy" />
+                  <img className={"[width:100%] [&]:object-cover"} style={{ height: "100%", display: "block" }} alt="The Cruise Empire's Final Boss" draggable="false" loading="lazy" src="/site-assets/shortical-214-hero.webp" />
                   <div className={"[&]:absolute [inset:0px] [&]:flex-col [&]:justify-end [&]:items-center [padding:16px_14px]"} style={{ background: "linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 45%, transparent 70%)", display: "flex" }} />
                 </div>
                 <div className={"[&]:absolute [top:50%] [left:50%] w-[340px] [z-index:0] [transition:transform_500ms_cubic-bezier(0.23,_1,_0.32,_1),_opacity_400ms] [overflow:hidden]"} style={{ height: "453px", opacity: "0", cursor: "pointer", transform: "translateX(calc(-50% + 0px)) translateY(-50%) translateZ(-150px) scale(0.5) rotateY(0deg)", transformStyle: "preserve-3d", borderRadius: "20px", boxShadow: "rgba(0, 0, 0, 0.7) 0px 4px 20px" } as CSSProperties}>
-                  <img className={"[width:100%] [&]:object-cover"} style={{ height: "100%", display: "block" }} alt="Bound by Fire" draggable="false" loading="lazy" />
+                  <img className={"[width:100%] [&]:object-cover"} style={{ height: "100%", display: "block" }} alt="Bound by Fire" draggable="false" loading="lazy" src="/site-assets/shortical-2150-hero.webp" />
                   <div className={"[&]:absolute [inset:0px] [&]:flex-col [&]:justify-end [&]:items-center [padding:16px_14px]"} style={{ background: "linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 45%, transparent 70%)", display: "flex" }} />
                 </div>
               </div>
@@ -2862,7 +2862,7 @@ function Index() {
                     <div className={"group [&]:relative [width:100%]"}>
                       <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                         <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play My Bestie Is The Superstar Queen" type="button">
-                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="My Bestie Is The Superstar Queen" loading="lazy" />
+                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="My Bestie Is The Superstar Queen" loading="lazy" src="/site-assets/shortical-174-poster.webp" />
                         </button>
                         <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                           <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Hidden Identity</div>
@@ -3340,7 +3340,7 @@ function Index() {
                     <div className={"group [&]:relative [width:100%]"}>
                       <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                         <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play Blood Lines" type="button">
-                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Blood Lines" loading="lazy" />
+                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Blood Lines" loading="lazy" src="/site-assets/shortical-380-poster.webp" />
                         </button>
                         <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                           <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Forbidden Romance</div>
@@ -3376,7 +3376,7 @@ function Index() {
                     <div className={"group [&]:relative [width:100%]"}>
                       <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                         <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play After Divorce I Become Hybrid Alpha's Luna" type="button">
-                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="After Divorce I Become Hybrid Alpha's Luna" loading="lazy" />
+                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="After Divorce I Become Hybrid Alpha's Luna" loading="lazy" src="/site-assets/shortical-65-poster.webp" />
                         </button>
                         <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                           <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Romance</div>
@@ -3412,7 +3412,7 @@ function Index() {
                     <div className={"group [&]:relative [width:100%]"}>
                       <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                         <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play Alpha of Shadows: The Queen Returns" type="button">
-                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Alpha of Shadows: The Queen Returns" loading="lazy" />
+                          <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Alpha of Shadows: The Queen Returns" loading="lazy" src="/site-assets/shortical-133-poster.webp" />
                         </button>
                         <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                           <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Revenge</div>
@@ -3530,7 +3530,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label={"Play Love & Open Marriage"} type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt={"Love & Open Marriage"} loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt={"Love & Open Marriage"} loading="lazy" src="/site-assets/shortical-96-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Romance</div>
@@ -3666,7 +3666,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play From Trailer Park to Mansion" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="From Trailer Park to Mansion" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="From Trailer Park to Mansion" loading="lazy" src="/site-assets/shortical-2214-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Romance</div>
@@ -3700,7 +3700,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play His Bride by Bet" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="His Bride by Bet" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="His Bride by Bet" loading="lazy" src="/site-assets/shortical-162-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Romance</div>
@@ -3734,7 +3734,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play Step Aside, The Chairman is Here" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Step Aside, The Chairman is Here" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Step Aside, The Chairman is Here" loading="lazy" src="/site-assets/shortical-131-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Hidden Identity</div>
@@ -3802,7 +3802,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play Off Limits" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Off Limits" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="Off Limits" loading="lazy" src="/site-assets/shortical-177-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Romance</div>
@@ -3870,7 +3870,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play The Stable Girl and the Billionaire" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="The Stable Girl and the Billionaire" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="The Stable Girl and the Billionaire" loading="lazy" src="/site-assets/shortical-2106-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Romance</div>
@@ -3938,7 +3938,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play His Wife Is Back And She Is Stunning" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="His Wife Is Back And She Is Stunning" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="His Wife Is Back And She Is Stunning" loading="lazy" src="/site-assets/shortical-2144-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Revenge</div>
@@ -3972,7 +3972,7 @@ function Index() {
                 <div className={"group [&]:relative [width:100%]"}>
                   <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                     <button className={"block h-full [&]:text-left [width:100%]"} aria-label="Play My Bestie Is The Superstar Queen" type="button">
-                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="My Bestie Is The Superstar Queen" loading="lazy" />
+                      <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt="My Bestie Is The Superstar Queen" loading="lazy" src="/site-assets/shortical-174-poster.webp" />
                     </button>
                     <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-gradient-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                       <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>Hidden Identity</div>
