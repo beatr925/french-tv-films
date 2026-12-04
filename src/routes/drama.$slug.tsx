@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { Check, Eye, Heart, ListVideo, Share2 } from "lucide-react";
@@ -214,7 +214,7 @@ function DramaDetailPage() {
   );
 }
 
-function PageShell({ children }: { children: React.ReactNode }) {
+function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-ink font-sans text-ink-foreground">
       <SiteHeader />
@@ -224,7 +224,7 @@ function PageShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Stat({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function Stat({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
     <div className="flex items-center gap-3 rounded-lg bg-ink-foreground/5 px-4 py-3">
       <span className="text-primary">{icon}</span>
