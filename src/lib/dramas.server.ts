@@ -2988,6 +2988,27 @@ export async function resolveEpisodeSource(
   if (matchingEpisode?.source?.url) {
     return setCached(cacheKey, matchingEpisode.source, 5 * 60 * 1000);
   }
+  // Optional server-side override map via env: DRAMA_STREAM_OVERRIDES='{"the-shoguns-secret-weapon-232":{"1":"https://.../ep1.m3u8"}}'
+  const rawOverrides =
+    typeof process !== "undefined" ? process.env?.DRAMA_STREAM_OVERRIDES : undefined;
+  if (rawOverrides) {
+    try {
+      const parsed = JSON.parse(rawOverrides) as Record<string, Record<string, string>>;
+      const overrideUrl = parsed[slug]?.[String(episodeNumber)];
+      if (overrideUrl) {
+        return setCached(
+          cacheKey,
+          {
+            url: overrideUrl,
+            format: overrideUrl.includes(".m3u8") ? "hls" : "mp4",
+          },
+          5 * 60 * 1000,
+        );
+      }
+    } catch {
+      // Ignore malformed JSON in env
+    }
+  }
 
   const upstreamId = drama?.sourceId ?? parseNumericIdFromSlug(slug);
   if (!upstreamId) return null;
