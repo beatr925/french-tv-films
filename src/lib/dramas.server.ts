@@ -2913,6 +2913,7 @@ function getUpstreamBaseUrls(): string[] {
     typeof process !== "undefined" ? process.env?.["DRAMA_UPSTREAM_URL"] : undefined;
   return [
     envUrl,
+    "https://shortdrama.beatr.workers.dev",
     "https://dramabox.sansekai.my.id",
     "https://www.dramaboxdb.com",
   ].filter((u): u is string => Boolean(u && u.trim().length > 0));
