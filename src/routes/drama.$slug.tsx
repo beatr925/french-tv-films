@@ -7,7 +7,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Check, Eye, Heart, ListVideo, Share2 } from "lucide-react";
+import { Check, Eye, Heart, ListVideo, Play, Share2 } from "lucide-react";
 import { DramaWatchPanel } from "@/components/DramaWatchPanel";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount, truncateText } from "@/lib/drama-format";
@@ -106,11 +106,12 @@ function DramaDetailPage() {
   const { slug } = Route.useParams();
   const { data } = useSuspenseQuery(dramaPageQuery(slug));
   const [selectedEpisode, setSelectedEpisode] = useState(1);
+  const [theaterMode, setTheaterMode] = useState(false);
 
   if (!data) return null;
   const { drama, related } = data;
 
-  const handleSelectEpisode = (epNumber: number) => {
+  const jumpToPlayer = (epNumber: number) => {
     setSelectedEpisode(epNumber);
     document
       .getElementById("watch-player")
@@ -148,11 +149,19 @@ function DramaDetailPage() {
         </ol>
       </nav>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-12">
+      <div
+        className={`mt-6 grid gap-8 ${
+          theaterMode
+            ? "grid-cols-1 lg:grid-cols-[460px_minmax(0,1fr)]"
+            : "lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-12"
+        }`}
+      >
         <DramaWatchPanel
           drama={drama}
           selectedEpisode={selectedEpisode}
-          onSelectEpisode={handleSelectEpisode}
+          onSelectEpisode={jumpToPlayer}
+          theaterMode={theaterMode}
+          onToggleTheaterMode={() => setTheaterMode((prev) => !prev)}
         />
 
         <div className="min-w-0">
@@ -204,7 +213,15 @@ function DramaDetailPage() {
             )}
           </dl>
 
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => jumpToPlayer(selectedEpisode)}
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-strong"
+            >
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+              Watch Ep {selectedEpisode}
+            </button>
             <ShareButton title={drama.title} />
           </div>
 
@@ -215,7 +232,7 @@ function DramaDetailPage() {
                   Episodes
                 </h2>
                 <p className="text-xs text-ink-foreground/50">
-                  Select an episode to load stream
+                  Select an episode to open in watch screen
                 </p>
               </div>
               <ol className="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10 xl:grid-cols-12">
@@ -226,7 +243,7 @@ function DramaDetailPage() {
                     <li key={epNum}>
                       <button
                         type="button"
-                        onClick={() => handleSelectEpisode(epNum)}
+                        onClick={() => jumpToPlayer(epNum)}
                         aria-current={isActive ? "true" : undefined}
                         className={`flex h-10 w-full items-center justify-center rounded-md text-sm font-medium transition-colors ${
                           isActive
