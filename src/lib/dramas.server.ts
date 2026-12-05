@@ -2940,9 +2940,9 @@ export async function resolveDramaDetails(
   for (const baseUrl of getUpstreamBaseUrls()) {
     const clean = baseUrl.replace(/\/+$/, "");
     const candidateUrls = [
-      `${clean}/api/dramabox/allepisode?bookId=${encodeURIComponent(upstreamId)}`,
-      `${clean}/api/episodes/${encodeURIComponent(upstreamId)}`,
-    ];
+  `${clean}/api/episodes?bookId=${encodeURIComponent(upstreamId)}&title=${encodeURIComponent(base.title)}`,
+  `${clean}/api/dramabox/allepisode?bookId=${encodeURIComponent(upstreamId)}`,
+];
 
     for (const url of candidateUrls) {
       const json = await fetchJsonSafe(url);
