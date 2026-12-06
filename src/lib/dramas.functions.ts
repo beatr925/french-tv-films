@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { DramaPage, EpisodeSource } from "./drama-types";
 import {
-  findDrama,
+  findDramaAsync,
   findRelatedDramas,
   resolveDramaDetails,
   resolveEpisodeSource,
@@ -16,7 +16,7 @@ export const getDramaPage = createServerFn({ method: "GET" })
     z.object({ slug: z.string().min(1).max(200) }).parse(input),
   )
   .handler(async ({ data }): Promise<DramaPage | null> => {
-    const base = findDrama(data.slug);
+    const base = await findDramaAsync(data.slug);
     if (!base) return null;
     const drama = (await resolveDramaDetails(data.slug)) ?? base;
     return { drama, related: findRelatedDramas(drama, RELATED_LIMIT) };
