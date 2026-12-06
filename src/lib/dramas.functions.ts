@@ -1,14 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { DramaPage, EpisodeSource } from "./drama-types";
+import type { Drama, DramaPage, EpisodeSource } from "./drama-types";
 import {
   findDramaAsync,
   findRelatedDramas,
+  getLiveCatalog,
   resolveDramaDetails,
   resolveEpisodeSource,
 } from "./dramas.server";
 
 const RELATED_LIMIT = 12;
+
+export const getBrowseDramas = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Drama[]> => {
+    return getLiveCatalog();
+  },
+);
 
 // Returns null for an unknown slug; the route turns that into its not-found page.
 export const getDramaPage = createServerFn({ method: "GET" })
