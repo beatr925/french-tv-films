@@ -365,6 +365,11 @@ const GENRE_SHELVES: { title: string; tags: string[] }[] = [
   { title: "Romance", tags: ["Romance"] },
 ];
 
+// The backend's cover addresses end in a resize suffix ("@w=240&h=400") that the image host rejects.
+function posterSrc(poster: string): string {
+  return poster.replace(/@w=\d+&h=\d+$/, "");
+}
+
 function readWatchlist(): string[] {
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(WATCHLIST_KEY) ?? "[]");
@@ -522,7 +527,7 @@ function DramaCard({
             <div className={"group [&]:relative [width:100%]"}>
               <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                 <Link className={"block h-full [&]:text-left [width:100%]"} aria-label={`Play ${drama.title}`} to="/drama/$slug" params={{ slug: drama.slug }}>
-                  <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt={drama.title} decoding="async" loading="lazy" src={drama.poster} />
+                  <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt={drama.title} decoding="async" loading="lazy" src={posterSrc(drama.poster)} />
                 </Link>
                 <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-linear-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
                   <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>{drama.genres[0] ?? "Drama"}</div>
