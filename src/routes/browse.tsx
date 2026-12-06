@@ -1,27 +1,94 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import {
+  createFileRoute,
+  Link,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { formatCount } from "@/lib/drama-format";
-import { getBrowseDramas } from "@/lib/dramas.functions";
+import { browseQuery } from "@/lib/drama-queries";
 import capturedCSS from "../styles/pages/browse.css?raw";
 
-const browseCatalogQuery = () => ({
-  queryKey: ["browse-dramas"],
-  queryFn: () => getBrowseDramas(),
-  staleTime: 5 * 60 * 1000,
-});
+type BrowseSearch = { q?: string; genre?: number };
 
 export const Route = createFileRoute("/browse")({
-  loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(browseCatalogQuery());
+  validateSearch: (search: Record<string, unknown>): BrowseSearch => {
+    const q = typeof search["q"] === "string" ? search["q"].trim().slice(0, 100) : "";
+    const genre = Number(search["genre"]);
+    return {
+      ...(q ? { q } : {}),
+      ...(Number.isInteger(genre) && genre > 0 ? { genre } : {}),
+    };
+  },
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context, deps }) => {
+    await context.queryClient.ensureQueryData(browseQuery(deps));
   },
   head: () => ({
-    meta: [{ title: "All Short Dramas — Watch Free Online | Shortical" }],
+    meta: [
+      { title: "All Short Dramas — Watch Free Online | Shortical" },
+      {
+        name: "description",
+        content: "Browse and search every short drama on Shortical, then start watching in one tap.",
+      },
+      { property: "og:title", content: "All Short Dramas — Watch Free Online | Shortical" },
+      {
+        property: "og:description",
+        content: "Browse and search every short drama on Shortical, then start watching in one tap.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   }),
   component: BrowsePage,
+  errorComponent: BrowseError,
+  notFoundComponent: () => <BrowseMessage title="Page not found" />,
 });
 
+function BrowseError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  return (
+    <BrowseMessage title="The dramas couldn't be loaded right now.">
+      <button
+        type="button"
+        className="mt-4 rounded-md bg-[#f70367] px-5 py-2 text-sm font-semibold text-white hover:bg-[#d9025a]"
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </button>
+    </BrowseMessage>
+  );
+}
+
+function BrowseMessage({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="bg-[#0c0c26] px-4 py-24 text-center text-white [min-height:100vh]">
+      <p className="text-white/70">{title}</p>
+      {children}
+      <p className="mt-6">
+        <Link to="/" className="text-sm text-white/60 underline hover:text-white">
+          Back to home
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 function BrowsePage() {
-  const { data: dramas } = useSuspenseQuery(browseCatalogQuery());
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const {
+    data: { dramas, genre },
+  } = useSuspenseQuery(browseQuery(search));
+  const heading = search.q
+    ? `Results for “${search.q}”`
+    : genre
+      ? `${genre.name} short dramas`
+      : "All short dramas";
 
   return (
     <>
@@ -53,13 +120,44 @@ function BrowsePage() {
               </ol>
             </nav>
 
-            <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">
-              All short dramas
-            </h1>
-            <p className="mt-3 text-white/60 [max-width:42rem]">
-              Live catalog loaded from your drama backend — click any series to
-              stream episodes.
-            </p>
+            <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">{heading}</h1>
+            <form
+              key={search.q ?? ""}
+              role="search"
+              className="mt-5 flex gap-2 [max-width:32rem]"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+                void navigate({ to: ".", search: q ? { q } : {} });
+              }}
+            >
+              <input
+                type="search"
+                name="q"
+                defaultValue={search.q ?? ""}
+                maxLength={100}
+                placeholder="Search dramas"
+                aria-label="Search dramas"
+                className="min-w-0 flex-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#f70367] focus:outline-hidden"
+              />
+              <button
+                type="submit"
+                className="shrink-0 rounded-md bg-[#f70367] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d9025a]"
+              >
+                Search
+              </button>
+            </form>
+            {(search.q || genre) && (
+              <p className="mt-3 text-sm text-white/60">
+                {dramas.length} {dramas.length === 1 ? "drama" : "dramas"} ·{" "}
+                <Link to="/browse" className="underline hover:text-white">
+                  Show all dramas
+                </Link>
+              </p>
+            )}
+            {dramas.length === 0 && (
+              <p className="mt-8 text-white/70">No dramas match. Try a different word.</p>
+            )}
 
             <div className="mt-8">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 lg:grid-cols-6">

@@ -1,15 +1,11 @@
 export type EpisodeSource = {
   url: string;
   format: "hls" | "mp4";
-  quality?: string;
-  subtitles?: { lang: string; label?: string; url: string }[];
 };
 
 export type DramaEpisode = {
   number: number;
   title: string;
-  thumbnail?: string;
-  duration?: string;
   locked?: boolean;
   source?: EpisodeSource;
 };
@@ -23,12 +19,27 @@ export type Drama = {
   episodes?: number;
   episodeList?: DramaEpisode[];
   viewCount?: number;
-  likeCount?: number;
+  /** The drama's id in the backend. */
   sourceId?: string;
-  provider?: "reelshort" | "dramabox" | "local";
 };
 
 export type DramaPage = {
   drama: Drama;
   related: Drama[];
+};
+
+export type Genre = { id: number; name: string };
+
+export type DramaShelf = { title: string; items: Drama[] };
+
+export type HomeData = {
+  /** Dramas for the big carousel at the top of the home page. */
+  featured: Drama[];
+  shelves: DramaShelf[];
+};
+
+export type BrowseResult = {
+  dramas: Drama[];
+  /** Set when the list is filtered to one genre. */
+  genre: Genre | null;
 };

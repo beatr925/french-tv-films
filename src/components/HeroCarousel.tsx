@@ -1,65 +1,11 @@
 import { useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 
-type Slide = { slug: string; title: string; description: string; image: string };
+import type { Drama } from "@/lib/drama-types";
 
-const SLIDES: Slide[] = [
-  {
-    slug: "owned-by-the-wolf-2250",
-    title: "Owned by the Wolf",
-    description:
-      "Sold to save her father, Sarah becomes the Alpha's bride. Fear turns into an unforgettable romance.",
-    image: "/site-assets/9d640391e4610df1.webp",
-  },
-  {
-    slug: "room-service-193",
-    title: "Room Service",
-    description:
-      "An unexpected pregnancy binds a struggling young woman to an icy billionaire whose heart may be the hardest prize of all.",
-    image: "/site-assets/b7b76b874c30218b.webp",
-  },
-  {
-    slug: "the-shoguns-secret-weapon-232",
-    title: "The Shogun's Secret Weapon",
-    description:
-      "When Shogun Masanori is assassinated, legendary warrior Kage-Yari hides as a servant to guard his crippled heir. As rival clans close in, she must fight in a brutal tournament without revealing her true identity.",
-    image: "/site-assets/3b4c6e00257c3898.webp",
-  },
-  {
-    slug: "my-fake-mate-is-the-alpha-i-hate-216",
-    title: "My Fake Mate Is the Alpha I Hate",
-    description:
-      "She hated the Alpha who ruined her life. Now she must pretend to be his mate. A dangerous romance of desire, rivalry, and a wolf awakening.",
-    image: "/site-assets/ad982874f788b568.webp",
-  },
-  {
-    slug: "bittersweet-symphony-180",
-    title: "Bittersweet Symphony",
-    description:
-      "Eddie thought he was leaving it all behind… until secrets, betrayal, and fire changed everything. One love. One unforgettable story.",
-    image: "/site-assets/bca7076f058c4685.webp",
-  },
-  {
-    slug: "the-cruise-empires-final-boss-214",
-    title: "The Cruise Empire's Final Boss",
-    description:
-      "A cruise heiress marries a mysterious stranger for revenge on her cheating husband. Both are hiding who they really are. Neither believes the other's wild claims. But behind the lies, something real starts to grow.",
-    image: "/site-assets/shortical-214-hero.webp",
-  },
-  {
-    slug: "bound-by-fire-2150",
-    title: "Bound by Fire",
-    description:
-      "After eight years at war, Prince Chris returns home to find the woman he once loved sentenced to death — and a daughter he never knew existed. With Queen Maggie's iron grip tightening and young Zoe's powers impossible to hide, Chris must choose between the crown he was born to wear and the family he was never meant to have.",
-    image: "/site-assets/shortical-2150-hero.webp",
-  },
-];
-
-const INITIAL_SLIDE = 2;
 
 // Distance of a slide from the active one, wrapped so the nearest side wins.
-function offsetOf(index: number, active: number) {
-  const count = SLIDES.length;
+function offsetOf(index: number, active: number, count: number) {
   let diff = (index - active) % count;
   if (diff > count / 2) diff -= count;
   if (diff < -count / 2) diff += count;
@@ -116,10 +62,12 @@ function slideStyle(offset: number): CSSProperties {
 const ARROW_CLASS =
   "hidden md:flex -translate-y-1/2 h-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors absolute top-1/2 w-9 z-40";
 
-export function HeroCarousel() {
-  const [active, setActive] = useState(INITIAL_SLIDE);
-  const count = SLIDES.length;
-  const current = SLIDES[active] ?? SLIDES[0]!;
+/** The big carousel on the home page; its slides are the dramas the backend features. */
+export function HeroCarousel({ slides }: { slides: Drama[] }) {
+  const count = slides.length;
+  const [active, setActive] = useState(Math.min(2, Math.max(count - 1, 0)));
+  const current = slides[active] ?? slides[0];
+  if (!current) return null;
   const go = (step: number) => setActive((value) => (value + step + count) % count);
 
   return (
@@ -128,11 +76,11 @@ export function HeroCarousel() {
         className="mx-auto relative w-[340px]"
         style={{ height: "453px", perspective: "1100px", perspectiveOrigin: "50% 50%" }}
       >
-        {SLIDES.map((slide, index) => {
-          const offset = offsetOf(index, active);
+        {slides.map((slide, index) => {
+          const offset = offsetOf(index, active, count);
           return (
             <div
-              key={slide.title}
+              key={slide.slug}
               className="absolute top-1/2 left-1/2 w-[340px] overflow-hidden"
               style={slideStyle(offset)}
               aria-hidden={Math.abs(offset) > 2}
@@ -144,7 +92,7 @@ export function HeroCarousel() {
                 alt={slide.title}
                 draggable={false}
                 loading={Math.abs(offset) <= 1 ? "eager" : "lazy"}
-                src={slide.image}
+                src={slide.poster}
               />
               <div
                 className="absolute inset-0 flex-col justify-end items-center"
@@ -209,9 +157,9 @@ export function HeroCarousel() {
         </svg>
       </button>
       <div className="flex items-center justify-center mt-5 gap-1.5">
-        {SLIDES.map((slide, index) => (
+        {slides.map((slide, index) => (
           <button
-            key={slide.title}
+            key={slide.slug}
             className={
               index === active
                 ? "h-1.5 rounded-full transition-all duration-300 w-5 bg-[#f70367]"

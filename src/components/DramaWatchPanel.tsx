@@ -47,14 +47,14 @@ export function DramaWatchPanel({
         setSource(resolved);
         if (!resolved?.url) {
           setStreamError(
-            "Upstream source has not returned a video URL for this episode yet.",
+            "This episode isn't available to watch yet.",
           );
         }
       })
       .catch(() => {
         if (cancelled) return;
         setSource(null);
-        setStreamError("Unable to reach the stream resolver right now.");
+        setStreamError("We couldn't load this episode. Please try again.");
       })
       .finally(() => {
         if (!cancelled) setLoadingStream(false);
@@ -77,7 +77,7 @@ export function DramaWatchPanel({
       hls.attachMedia(video);
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
-          setStreamError("HLS playback failed. Try another episode or refresh.");
+          setStreamError("This episode stopped playing. Try another episode or refresh.");
         }
       });
     } else {
@@ -132,8 +132,8 @@ export function DramaWatchPanel({
                 {loadingStream
                   ? `Checking Ep ${selectedEpisode}...`
                   : source?.url
-                    ? `Episode ${selectedEpisode} Stream Ready`
-                    : `Episode ${selectedEpisode} Pending Stream`}
+                    ? `Episode ${selectedEpisode} ready`
+                    : `Episode ${selectedEpisode} unavailable`}
               </div>
 
               <button
@@ -148,7 +148,7 @@ export function DramaWatchPanel({
               {watchScreenOpen && !source?.url && (
                 <p className="mt-2.5 rounded-lg bg-ink/80 px-3 py-2 text-xs leading-relaxed text-ink-foreground/75">
                   {streamError ??
-                    "No playable stream URL is available yet for this episode."}
+                    "This episode isn't available to watch yet."}
                 </p>
               )}
             </div>

@@ -3,8 +3,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Await, createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { formatCount } from "@/lib/drama-format";
-import type { Drama } from "@/lib/drama-types";
-import { getBrowseDramas } from "@/lib/dramas.functions";
+import { homeQuery } from "@/lib/drama-queries";
+import type { Drama, HomeData } from "@/lib/drama-types";
 import capturedCSS from "../styles/pages/index.css?raw";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { useImportedSiteControls } from "../hooks/use-imported-site-controls";
@@ -13,17 +13,12 @@ const HOME_TITLE = "Shortical — Watch Free Vertical Short Dramas Online";
 const HOME_DESCRIPTION =
   "Watch vertical short dramas on Shortical: trending series, romance, fantasy, revenge and more, one short episode at a time.";
 
-// Same key as /browse, so both pages share one cached copy of the catalogue.
-const catalogQuery = () => ({
-  queryKey: ["browse-dramas"],
-  queryFn: () => getBrowseDramas(),
-  staleTime: 5 * 60 * 1000,
-});
+const EMPTY_HOME: HomeData = { featured: [], shelves: [] };
 
 export const Route = createFileRoute("/")({
-  // Not awaited: the header and hero render at once and the shelves stream in.
+  // Not awaited: the header renders at once; the carousel and shelves stream in from the backend.
   loader: ({ context }) => ({
-    catalog: context.queryClient.fetchQuery(catalogQuery()).catch((): Drama[] => []),
+    home: context.queryClient.fetchQuery(homeQuery()).catch((): HomeData => EMPTY_HOME),
   }),
   head: () => ({
     meta: [
@@ -40,7 +35,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { catalog } = Route.useLoaderData();
+  const { home } = Route.useLoaderData();
   useImportedLayout();
   useImportedSiteControls();
   return (
@@ -53,12 +48,14 @@ function Index() {
           <div>
             <div className={"pt-20 \x6dd:\x70t-[\x3120px] pb-12 \x6dd:\x70b-[\x348px] [&]:relative [&]:select-none [overflow:hidden] [width:100%]"} style={{ background: "linear-gradient(rgb(10, 10, 10) 0%, rgb(16, 8, 24) 50%, rgb(10, 10, 10) 100%)" }}>
               <div className={"\x2dtranslate-x-1/\x32 rounded-full \x62lur-[\x380px] pointer-events-none [&]:absolute [filter:var(--tw-blur)_var(--tw-brightness)_var(--tw-contrast)_var(--tw-grayscale)_var(--tw-hue-rotate)_var(--tw-invert)_var(--tw-saturate)_var(--tw-sepia)_var(--tw-drop-shadow)] [left:50%] w-[476px] top-[30%]"} style={{ height: "271.8px", background: "radial-gradient(rgba(247, 3, 103, 0.25) 0%, transparent 70%)" }} />
-              <HeroCarousel />
+              <Suspense fallback={<div aria-busy="true" style={{ height: "453px" }} />}>
+                <Await promise={home}>{(data) => <HeroCarousel slides={data.featured} />}</Await>
+              </Suspense>
             </div>
           </div>
           <main className={"max-w-[1640px] \x6dx-auto \x70x-4 \x6dd:\x70x-[\x34vw] \x73pace-y-8 \x6dd:\x73pace-y-10 [padding-bottom:4rem] [padding-top:1.5rem]"}>
             <Suspense fallback={<ShelfSkeleton />}>
-              <Await promise={catalog}>{(dramas) => <HomeShelves dramas={dramas} />}</Await>
+              <Await promise={home}>{(data) => <HomeShelves home={data} />}</Await>
             </Suspense>
           </main>
           <footer className={"\x62g-[#\x30b0b0f] \x62order-t \x62order-white/\x35 \x66ont-poppins [&]:text-left"}>
@@ -346,24 +343,9 @@ function ImportedHeader() {
 }
 
 const WATCHLIST_KEY = "shortical-watchlist";
-const SHELF_LIMIT = 18;
 const IDLE_BUTTON = "h-9 flex items-center justify-center rounded-md transition-colors bg-white/10 text-white hover:bg-white/20 [width:2.25rem]";
 const SAVED_BUTTON = "h-9 flex items-center justify-center rounded-md transition-colors bg-[#f70367] text-white hover:bg-[#d9025a] [width:2.25rem]";
 const CARD_WIDTH = "w-[30%] \x73m:\x77-[\x322%] \x6dd:\x77-[\x316%] \x6cg:\x77-[\x313%] shrink-0";
-
-// One entry per shelf. A shelf lists the dramas carrying any of its tags and hides itself when none do.
-const GENRE_SHELVES: { title: string; tags: string[] }[] = [
-  { title: "Against All Odds", tags: ["Counterattack", "Comeback", "Underdog Rise"] },
-  { title: "Betrayal", tags: ["Betrayal", "Revenge"] },
-  { title: "Billionaire", tags: ["Billionaire", "CEO"] },
-  { title: "Contract Marriage", tags: ["Contract Lover", "Contract Marriage", "Marriage"] },
-  { title: "Dark Romance", tags: ["Dark Romance", "Toxic Love", "Twisted", "Bitter Love"] },
-  { title: "Fantasy", tags: ["Fantasy", "Werewolves", "Rebirth"] },
-  { title: "Female Lead", tags: ["Female Lead", "Strong Female Lead"] },
-  { title: "Forbidden Romance", tags: ["Forbidden Romance", "Forbidden Love"] },
-  { title: "Mafia", tags: ["Mafia"] },
-  { title: "Romance", tags: ["Romance"] },
-];
 
 // The backend's cover addresses end in a resize suffix ("@w=240&h=400") that the image host rejects.
 function posterSrc(poster: string): string {
@@ -379,7 +361,7 @@ function readWatchlist(): string[] {
   }
 }
 
-function HomeShelves({ dramas }: { dramas: Drama[] }) {
+function HomeShelves({ home }: { home: HomeData }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [saved, setSaved] = useState<string[]>([]);
@@ -399,14 +381,14 @@ function HomeShelves({ dramas }: { dramas: Drama[] }) {
     });
   }
 
-  if (dramas.length === 0) {
+  if (home.shelves.length === 0) {
     return (
       <section className="py-16 text-center">
         <p className="text-white/70">The dramas couldn't be loaded right now.</p>
         <button
           className="mt-4 rounded-md bg-[#f70367] px-5 py-2 text-sm font-semibold text-white hover:bg-[#d9025a]"
           onClick={() => {
-            queryClient.removeQueries({ queryKey: catalogQuery().queryKey });
+            queryClient.removeQueries({ queryKey: homeQuery().queryKey });
             void router.invalidate();
           }}
           type="button"
@@ -417,13 +399,11 @@ function HomeShelves({ dramas }: { dramas: Drama[] }) {
     );
   }
 
+  // My List can only show saved dramas the backend still lists on the home page.
+  const listed = new Map(home.shelves.flatMap((shelf) => shelf.items).map((drama) => [drama.slug, drama]));
   const shelves = [
-    { title: "My List", items: saved.flatMap((slug) => dramas.find((d) => d.slug === slug) ?? []) },
-    { title: "Top Recommended", items: dramas.slice(0, SHELF_LIMIT) },
-    ...GENRE_SHELVES.map(({ title, tags }) => ({
-      title,
-      items: dramas.filter((d) => d.genres.some((g) => tags.includes(g))).slice(0, SHELF_LIMIT),
-    })),
+    { title: "My List", items: saved.flatMap((slug) => listed.get(slug) ?? []) },
+    ...home.shelves,
   ].filter((shelf) => shelf.items.length > 0);
 
   return (
