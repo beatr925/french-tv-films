@@ -2764,12 +2764,11 @@ const DRAMAS: Drama[] = [
   }
 ];
 
-// Paste your existing `const DRAMAS: Drama[] = [ ... ];` above this line.
-
-const BY_SLUG = new Map(DRAMAS.map((drama) => [drama.slug, drama]));
+const STATIC_BY_SLUG = new Map(DRAMAS.map((drama) => [drama.slug, drama]));
 
 type CacheEntry<T> = { value: T; expiresAt: number };
 const cache = new Map<string, CacheEntry<unknown>>();
+const DYNAMIC_DRAMAS = new Map<string, Drama>();
 
 function getCached<T>(key: string): T | undefined {
   const hit = cache.get(key);
@@ -2786,30 +2785,19 @@ function setCached<T>(key: string, value: T, ttlMs: number): T {
   return value;
 }
 
-export function findDrama(slug: string): Drama | undefined {
-  return BY_SLUG.get(slug);
+function getUpstreamBaseUrl(): string {
+  const envUrl =
+    typeof process !== "undefined" ? process.env?.DRAMA_UPSTREAM_URL : undefined;
+  return (envUrl || "https://shortdrama.beatr.workers.dev").replace(/\/+$/, "");
 }
 
-/** Other dramas sharing a genre with this one, closest matches first. */
-export function findRelatedDramas(drama: Drama, limit: number): Drama[] {
-  const genres = new Set(drama.genres);
-  const seenTitles = new Set([drama.title]);
-  return DRAMAS.map((other) => ({
-    other,
-    shared: other.genres.filter((genre) => genres.has(genre)).length,
-  }))
-    .filter((entry) => entry.shared > 0)
-    .sort(
-      (a, b) =>
-        b.shared - a.shared || (b.other.viewCount ?? 0) - (a.other.viewCount ?? 0),
-    )
-    .filter((entry) => {
-      if (seenTitles.has(entry.other.title)) return false;
-      seenTitles.add(entry.other.title);
-      return true;
-    })
-    .slice(0, limit)
-    .map((entry) => entry.other);
+function slugifyTitle(title: string, id: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  return `${base || "drama"}-${id}`;
 }
 
 function parseNumericIdFromSlug(slug: string): string | undefined {
@@ -2817,9 +2805,32 @@ function parseNumericIdFromSlug(slug: string): string | undefined {
   return match?.[1];
 }
 
+function isRealBookId(id?: string): id is string {
+  return Boolean(id && /^\d{9,}$/.test(id));
+}
+
+function parseCompactCount(val: unknown): number | undefined {
+  if (typeof val === "number" && Number.isFinite(val)) return val;
+  if (typeof val !== "string") return undefined;
+  const clean = val.trim().toUpperCase();
+  const match = clean.match(/^([\d.]+)\s*([KMB]?)$/);
+  if (!match) return undefined;
+  const num = Number(match[1]);
+  if (!Number.isFinite(num) || num <= 0) return undefined;
+  const mult =
+    match[2] === "B"
+      ? 1_000_000_000
+      : match[2] === "M"
+        ? 1_000_000
+        : match[2] === "K"
+          ? 1_000
+          : 1;
+  return Math.round(num * mult);
+}
+
 async function fetchJsonSafe(
   url: string,
-  timeoutMs = 6000,
+  timeoutMs = 7000,
 ): Promise<unknown | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -2841,6 +2852,153 @@ async function fetchJsonSafe(
   }
 }
 
+function mapApiBookToDrama(raw: Record<string, unknown>): Drama | null {
+  const bookId = String(raw.bookId ?? raw.id ?? "").trim();
+  const title = String(raw.bookName ?? raw.title ?? "").trim();
+  if (!isRealBookId(bookId) || !title) return null;
+
+  const slug = slugifyTitle(title, bookId);
+  const episodes = Number(raw.totalEpisodes ?? raw.chapterCount ?? 0);
+  const tags = Array.isArray(raw.tags)
+    ? raw.tags.map((t) => String(t)).filter(Boolean)
+    : [];
+
+  const drama: Drama = {
+    slug,
+    title,
+    description: String(raw.introduction ?? raw.description ?? ""),
+    genres: tags.length > 0 ? tags : ["Drama"],
+    poster: String(raw.coverWap ?? raw.cover ?? ""),
+    episodes: Number.isFinite(episodes) && episodes > 0 ? episodes : undefined,
+    viewCount: parseCompactCount(raw.playCount),
+    sourceId: bookId,
+    provider: "dramabox",
+  };
+
+  DYNAMIC_DRAMAS.set(slug, drama);
+  return drama;
+}
+
+function extractItemsArray(payload: unknown): Record<string, unknown>[] {
+  if (Array.isArray(payload)) {
+    return payload.filter(
+      (x): x is Record<string, unknown> => Boolean(x && typeof x === "object"),
+    );
+  }
+  if (!payload || typeof payload !== "object") return [];
+  const obj = payload as Record<string, unknown>;
+  for (const key of ["data", "list", "results", "chapters", "episodes", "records"]) {
+    const val = obj[key];
+    if (Array.isArray(val)) {
+      return val.filter(
+        (x): x is Record<string, unknown> => Boolean(x && typeof x === "object"),
+      );
+    }
+    if (val && typeof val === "object") {
+      const nested = val as Record<string, unknown>;
+      for (const subKey of ["data", "list", "records", "chapters", "episodes", "items"]) {
+        if (Array.isArray(nested[subKey])) {
+          return (nested[subKey] as unknown[]).filter(
+            (x): x is Record<string, unknown> => Boolean(x && typeof x === "object"),
+          );
+        }
+      }
+    }
+  }
+  return [];
+}
+
+/** Fetches and caches live DramaBox catalog items from your Cloudflare Worker. */
+export async function getLiveCatalog(): Promise<Drama[]> {
+  const cached = getCached<Drama[]>("live-catalog");
+  if (cached) return cached;
+
+  const baseUrl = getUpstreamBaseUrl();
+  const [trendingJson, homepageJson, latestJson] = await Promise.all([
+    fetchJsonSafe(`${baseUrl}/api/trending`),
+    fetchJsonSafe(`${baseUrl}/api/homepage`),
+    fetchJsonSafe(`${baseUrl}/api/latest`),
+  ]);
+
+  const seen = new Set<string>();
+  const live: Drama[] = [];
+
+  for (const payload of [trendingJson, homepageJson, latestJson]) {
+    for (const item of extractItemsArray(payload)) {
+      const mapped = mapApiBookToDrama(item);
+      if (mapped && !seen.has(mapped.slug)) {
+        seen.add(mapped.slug);
+        live.push(mapped);
+      }
+    }
+  }
+
+  return setCached("live-catalog", live, 10 * 60 * 1000);
+}
+
+export function findDrama(slug: string): Drama | undefined {
+  return DYNAMIC_DRAMAS.get(slug) ?? STATIC_BY_SLUG.get(slug);
+}
+
+export async function findDramaAsync(slug: string): Promise<Drama | undefined> {
+  const existing = findDrama(slug);
+  if (existing) return existing;
+
+  await getLiveCatalog();
+  const fromCatalog = findDrama(slug);
+  if (fromCatalog) return fromCatalog;
+
+  const bookId = parseNumericIdFromSlug(slug);
+  if (isRealBookId(bookId)) {
+    const baseUrl = getUpstreamBaseUrl();
+    const detailJson = await fetchJsonSafe(
+      `${baseUrl}/api/drama/${encodeURIComponent(bookId)}`,
+    );
+    if (detailJson && typeof detailJson === "object") {
+      const root = detailJson as Record<string, unknown>;
+      const layer1 =
+        root.data && typeof root.data === "object"
+          ? (root.data as Record<string, unknown>)
+          : root;
+      const layer2 =
+        layer1.data && typeof layer1.data === "object"
+          ? (layer1.data as Record<string, unknown>)
+          : layer1;
+      const mapped = mapApiBookToDrama({ ...layer2, bookId });
+      if (mapped) {
+        DYNAMIC_DRAMAS.set(slug, { ...mapped, slug });
+        return DYNAMIC_DRAMAS.get(slug);
+      }
+    }
+  }
+
+  return undefined;
+}
+
+/** Other dramas sharing a genre with this one, closest matches first. */
+export function findRelatedDramas(drama: Drama, limit: number): Drama[] {
+  const pool = [...DYNAMIC_DRAMAS.values(), ...DRAMAS];
+  const genres = new Set(drama.genres);
+  const seenTitles = new Set([drama.title]);
+  return pool
+    .map((other) => ({
+      other,
+      shared: other.genres.filter((genre) => genres.has(genre)).length,
+    }))
+    .filter((entry) => entry.shared > 0)
+    .sort(
+      (a, b) =>
+        b.shared - a.shared || (b.other.viewCount ?? 0) - (a.other.viewCount ?? 0),
+    )
+    .filter((entry) => {
+      if (seenTitles.has(entry.other.title)) return false;
+      seenTitles.add(entry.other.title);
+      return true;
+    })
+    .slice(0, limit)
+    .map((entry) => entry.other);
+}
+
 function buildPlaceholderEpisodes(count?: number): DramaEpisode[] {
   const total = count ?? 0;
   return Array.from({ length: total }, (_, idx) => ({
@@ -2849,74 +3007,29 @@ function buildPlaceholderEpisodes(count?: number): DramaEpisode[] {
   }));
 }
 
-function extractEpisodesFromPayload(
-  payload: unknown,
-  fallbackCount?: number,
-): DramaEpisode[] {
-  const rawList = Array.isArray(payload)
-    ? payload
-    : payload && typeof payload === "object"
-      ? ((payload as Record<string, unknown>)["episodes"] ??
-        (payload as Record<string, unknown>)["episodeList"] ??
-        (payload as Record<string, unknown>)["list"] ??
-        (payload as Record<string, unknown>)["data"])
-      : null;
+async function resolveUpstreamBookId(
+  drama: Drama,
+  baseUrl: string,
+): Promise<string | null> {
+  if (isRealBookId(drama.sourceId)) return drama.sourceId;
+  const fromSlug = parseNumericIdFromSlug(drama.slug);
+  if (isRealBookId(fromSlug)) return fromSlug;
 
-  if (Array.isArray(rawList) && rawList.length > 0) {
-    return rawList
-      .map((item, idx): DramaEpisode | null => {
-        if (!item || typeof item !== "object") return null;
-        const obj = item as Record<string, unknown>;
-        const epNum = Number(
-          obj["number"] ??
-            obj["episode"] ??
-            obj["episodeNumber"] ??
-            obj["chapterIndex"] ??
-            obj["index"] ??
-            idx + 1,
-        );
-        const streamUrl = String(
-          obj["streamUrl"] ??
-            obj["m3u8"] ??
-            obj["url"] ??
-            obj["playUrl"] ??
-            obj["videoUrl"] ??
-            obj["videoPath"] ??
-            "",
-        ).trim();
-        const format: "hls" | "mp4" = streamUrl.includes(".m3u8")
-          ? "hls"
-          : "mp4";
-        return {
-          number: Number.isFinite(epNum) && epNum > 0 ? epNum : idx + 1,
-          title: String(obj["title"] ?? obj["name"] ?? `Episode ${idx + 1}`),
-          ...(typeof obj["thumbnail"] === "string"
-            ? { thumbnail: obj["thumbnail"] }
-            : typeof obj["cover"] === "string"
-              ? { thumbnail: obj["cover"] }
-              : {}),
-          ...(typeof obj["duration"] === "string"
-            ? { duration: obj["duration"] }
-            : {}),
-          locked: Boolean(obj["locked"] ?? obj["isVip"] ?? false),
-          ...(streamUrl ? { source: { url: streamUrl, format } } : {}),
-        } satisfies DramaEpisode;
-      })
-      .filter((ep): ep is DramaEpisode => ep !== null);
-  }
+  const searchJson = await fetchJsonSafe(
+    `${baseUrl}/api/search?q=${encodeURIComponent(drama.title)}`,
+  );
+  const hits = extractItemsArray(searchJson);
+  if (hits.length === 0) return null;
 
-  return buildPlaceholderEpisodes(fallbackCount);
-}
-
-function getUpstreamBaseUrls(): string[] {
-  const envUrl =
-    typeof process !== "undefined" ? process.env?.["DRAMA_UPSTREAM_URL"] : undefined;
-  return [
-    envUrl,
-    "https://shortdrama.beatr.workers.dev",
-    "https://dramabox.sansekai.my.id",
-    "https://www.dramaboxdb.com",
-  ].filter((u): u is string => Boolean(u && u.trim().length > 0));
+  const exact = hits.find(
+    (item) =>
+      String(item.bookName ?? item.title ?? "")
+        .trim()
+        .toLowerCase() === drama.title.trim().toLowerCase(),
+  );
+  const picked = exact ?? hits[0];
+  const bookId = picked.bookId ?? picked.id ?? picked.book_id;
+  return isRealBookId(String(bookId ?? "")) ? String(bookId) : null;
 }
 
 export async function resolveDramaDetails(
@@ -2925,52 +3038,56 @@ export async function resolveDramaDetails(
   const cached = getCached<Drama>(`drama:${slug}`);
   if (cached) return cached;
 
-  const base = findDrama(slug);
+  const base = await findDramaAsync(slug);
   if (!base) return undefined;
 
-  const upstreamId = base.sourceId ?? parseNumericIdFromSlug(slug);
-  if (!upstreamId) {
+  const baseUrl = getUpstreamBaseUrl();
+  const bookId = await resolveUpstreamBookId(base, baseUrl);
+
+  if (!bookId) {
     return setCached(
       `drama:${slug}`,
       { ...base, episodeList: buildPlaceholderEpisodes(base.episodes) },
-      15 * 60 * 1000,
+      10 * 60 * 1000,
     );
   }
 
-  for (const baseUrl of getUpstreamBaseUrls()) {
-    const clean = baseUrl.replace(/\/+$/, "");
-    const candidateUrls = [
-  `${clean}/api/episodes?bookId=${encodeURIComponent(upstreamId)}&title=${encodeURIComponent(base.title)}`,
-  `${clean}/api/dramabox/allepisode?bookId=${encodeURIComponent(upstreamId)}`,
-];
+  const chaptersJson = await fetchJsonSafe(
+    `${baseUrl}/api/drama/${encodeURIComponent(bookId)}/chapters`,
+  );
+  const rawChapters = extractItemsArray(chaptersJson);
 
-    for (const url of candidateUrls) {
-      const json = await fetchJsonSafe(url);
-      const episodeList = extractEpisodesFromPayload(json, base.episodes);
-      const hasPlayable = episodeList.some((ep) => Boolean(ep.source?.url));
-      if (hasPlayable || episodeList.length > 0) {
-        return setCached(
-          `drama:${slug}`,
-          {
-            ...base,
-            sourceId: upstreamId,
-            episodes: Math.max(base.episodes ?? 0, episodeList.length),
-            episodeList,
-          },
-          15 * 60 * 1000,
-        );
-      }
-    }
-  }
+  const episodeList: DramaEpisode[] =
+    rawChapters.length > 0
+      ? rawChapters.map((ch, idx) => {
+          const epNum = Number(
+            ch.episode ??
+              ch.number ??
+              (typeof ch.chapterIndex === "number"
+                ? ch.chapterIndex + 1
+                : idx + 1),
+          );
+          return {
+            number: Number.isFinite(epNum) && epNum > 0 ? epNum : idx + 1,
+            title: String(
+              ch.chapterName ?? ch.title ?? ch.name ?? `Episode ${idx + 1}`,
+            ),
+            thumbnail:
+              typeof ch.chapterImg === "string" ? ch.chapterImg : undefined,
+            locked: Boolean(ch.isCharge === 1 || ch.locked),
+          };
+        })
+      : buildPlaceholderEpisodes(base.episodes);
 
   return setCached(
     `drama:${slug}`,
     {
       ...base,
-      sourceId: upstreamId,
-      episodeList: buildPlaceholderEpisodes(base.episodes),
+      sourceId: bookId,
+      episodes: Math.max(base.episodes ?? 0, episodeList.length) || undefined,
+      episodeList,
     },
-    10 * 60 * 1000,
+    15 * 60 * 1000,
   );
 }
 
@@ -2989,12 +3106,15 @@ export async function resolveEpisodeSource(
   if (matchingEpisode?.source?.url) {
     return setCached(cacheKey, matchingEpisode.source, 5 * 60 * 1000);
   }
-  // Optional server-side override map via env: DRAMA_STREAM_OVERRIDES='{"the-shoguns-secret-weapon-232":{"1":"https://.../ep1.m3u8"}}'
+
   const rawOverrides =
     typeof process !== "undefined" ? process.env?.DRAMA_STREAM_OVERRIDES : undefined;
   if (rawOverrides) {
     try {
-      const parsed = JSON.parse(rawOverrides) as Record<string, Record<string, string>>;
+      const parsed = JSON.parse(rawOverrides) as Record<
+        string,
+        Record<string, string>
+      >;
       const overrideUrl = parsed[slug]?.[String(episodeNumber)];
       if (overrideUrl) {
         return setCached(
@@ -3011,41 +3131,73 @@ export async function resolveEpisodeSource(
     }
   }
 
-  const upstreamId = drama?.sourceId ?? parseNumericIdFromSlug(slug);
-  if (!upstreamId) return null;
+  const baseUrl = getUpstreamBaseUrl();
+  const bookId = drama?.sourceId;
+  if (!isRealBookId(bookId)) return null;
 
-  for (const baseUrl of getUpstreamBaseUrls()) {
-    const clean = baseUrl.replace(/\/+$/, "");
-    const playCandidates = [
-      `${clean}/api/dramabox/play/${encodeURIComponent(upstreamId)}/${episodeNumber}`,
-      `${clean}/api/play/${encodeURIComponent(upstreamId)}/${episodeNumber}`,
-    ];
+  const streamJson = await fetchJsonSafe(
+    `${baseUrl}/api/drama/${encodeURIComponent(bookId)}/stream-url/${episodeNumber}`,
+  );
 
-    for (const url of playCandidates) {
-      const json = await fetchJsonSafe(url);
-      if (!json || typeof json !== "object") continue;
-      const obj = json as Record<string, unknown>;
-      const streamUrl = String(
-        obj["streamUrl"] ??
-          obj["m3u8"] ??
-          obj["url"] ??
-          obj["playUrl"] ??
-          obj["videoUrl"] ??
-          obj["videoPath"] ??
-          "",
-      ).trim();
-      if (streamUrl) {
-        const source: EpisodeSource = {
-          url: streamUrl,
-          format: streamUrl.includes(".m3u8") ? "hls" : "mp4",
-          ...(typeof obj["quality"] === "string"
-            ? { quality: obj["quality"] }
-            : {}),
-        };
-        return setCached(cacheKey, source, 5 * 60 * 1000);
-      }
+  if (streamJson && typeof streamJson === "object") {
+    const root = streamJson as Record<string, unknown>;
+    const layer1 =
+      root.data && typeof root.data === "object"
+        ? (root.data as Record<string, unknown>)
+        : root;
+    const layer2 =
+      layer1.data && typeof layer1.data === "object"
+        ? (layer1.data as Record<string, unknown>)
+        : layer1;
+    const chapter =
+      layer2.chapter && typeof layer2.chapter === "object"
+        ? (layer2.chapter as Record<string, unknown>)
+        : layer2;
+    const video =
+      chapter.video && typeof chapter.video === "object"
+        ? (chapter.video as Record<string, unknown>)
+        : chapter;
+
+    const mp4Url = typeof video.mp4 === "string" ? video.mp4.trim() : "";
+    const m3u8Url = typeof video.m3u8 === "string" ? video.m3u8.trim() : "";
+    const fallbackDirect = String(
+      video.streamUrl ?? video.url ?? video.videoUrl ?? "",
+    ).trim();
+
+    if (mp4Url.startsWith("http")) {
+      return setCached(
+        cacheKey,
+        { url: mp4Url, format: "mp4", quality: "720p" },
+        5 * 60 * 1000,
+      );
+    }
+
+    if (m3u8Url.startsWith("http")) {
+      return setCached(
+        cacheKey,
+        { url: m3u8Url, format: "hls", quality: "720p" },
+        5 * 60 * 1000,
+      );
+    }
+
+    if (fallbackDirect.startsWith("http")) {
+      return setCached(
+        cacheKey,
+        {
+          url: fallbackDirect,
+          format: fallbackDirect.includes(".m3u8") ? "hls" : "mp4",
+        },
+        5 * 60 * 1000,
+      );
     }
   }
 
-  return null;
+  return setCached(
+    cacheKey,
+    {
+      url: `${baseUrl}/api/stream/${encodeURIComponent(bookId)}/${episodeNumber}`,
+      format: "mp4",
+    },
+    2 * 60 * 1000,
+  );
 }
