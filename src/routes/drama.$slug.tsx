@@ -7,7 +7,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Check, Eye, Heart, ListVideo, Play, Share2 } from "lucide-react";
+import { Check, Eye, ListVideo, Lock, Play, Share2 } from "lucide-react";
 import { DramaWatchPanel } from "@/components/DramaWatchPanel";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount, truncateText } from "@/lib/drama-format";
@@ -50,6 +50,12 @@ export const Route = createFileRoute("/drama/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
+        ...(drama.poster.startsWith("https://")
+          ? [
+              { property: "og:image", content: drama.poster },
+              { name: "twitter:image", content: drama.poster },
+            ]
+          : []),
       ],
       links: [{ rel: "canonical", href: path }],
       scripts: [
@@ -110,6 +116,9 @@ function DramaDetailPage() {
 
   if (!data) return null;
   const { drama, related } = data;
+  const playableEpisodes = new Set(
+    (drama.episodeList ?? []).filter((episode) => episode.source).map((episode) => episode.number),
+  );
 
   const jumpToPlayer = (epNumber: number) => {
     setSelectedEpisode(epNumber);
@@ -203,14 +212,6 @@ function DramaDetailPage() {
                 {formatCount(drama.viewCount)}
               </Stat>
             )}
-            {drama.likeCount !== undefined && (
-              <Stat
-                icon={<Heart className="h-4 w-4" aria-hidden="true" />}
-                label="Likes"
-              >
-                {formatCount(drama.likeCount)}
-              </Stat>
-            )}
           </dl>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -232,26 +233,34 @@ function DramaDetailPage() {
                   Episodes
                 </h2>
                 <p className="text-xs text-ink-foreground/50">
-                  Select an episode to open in watch screen
+                  Episodes with a lock aren't available to watch yet
                 </p>
               </div>
               <ol className="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10 xl:grid-cols-12">
                 {Array.from({ length: drama.episodes }, (_, index) => {
                   const epNum = index + 1;
                   const isActive = epNum === selectedEpisode;
+                  const playable = playableEpisodes.has(epNum);
                   return (
                     <li key={epNum}>
                       <button
                         type="button"
                         onClick={() => jumpToPlayer(epNum)}
+                        disabled={!playable}
+                        aria-label={playable ? `Episode ${epNum}` : `Episode ${epNum}, locked`}
                         aria-current={isActive ? "true" : undefined}
-                        className={`flex h-10 w-full items-center justify-center rounded-md text-sm font-medium transition-colors ${
+                        className={`relative flex h-10 w-full items-center justify-center rounded-md text-sm font-medium transition-colors ${
                           isActive
                             ? "bg-primary text-primary-foreground"
-                            : "bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/20"
+                            : playable
+                              ? "bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/20"
+                              : "bg-ink-foreground/5 text-ink-foreground/35"
                         }`}
                       >
                         {epNum}
+                        {!playable && (
+                          <Lock className="absolute right-1 top-1 h-2.5 w-2.5" aria-hidden="true" />
+                        )}
                       </button>
                     </li>
                   );
