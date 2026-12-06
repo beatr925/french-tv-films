@@ -2869,11 +2869,13 @@ function mapApiBookToDrama(raw: Record<string, unknown>): Drama | null {
     description: String(raw["introduction"] ?? raw["description"] ?? ""),
     genres: tags.length > 0 ? tags : ["Drama"],
     poster: String(raw["coverWap"] ?? raw["cover"] ?? ""),
-    episodes: Number.isFinite(episodes) && episodes > 0 ? episodes : undefined,
-    viewCount: parseCompactCount(raw["playCount"]),
     sourceId: bookId,
     provider: "dramabox",
   };
+  // Optional fields are left out rather than set to undefined.
+  if (Number.isFinite(episodes) && episodes > 0) drama.episodes = episodes;
+  const viewCount = parseCompactCount(raw["playCount"]);
+  if (viewCount !== undefined) drama.viewCount = viewCount;
 
   DYNAMIC_DRAMAS.set(slug, drama);
   return drama;
@@ -3028,7 +3030,7 @@ async function resolveUpstreamBookId(
         .toLowerCase() === drama.title.trim().toLowerCase(),
   );
   const picked = exact ?? hits[0];
-  const bookId = picked["bookId"] ?? picked["id"] ?? picked["book_id"];
+  const bookId = picked?.["bookId"] ?? picked?.["id"] ?? picked?.["book_id"];
   return isRealBookId(String(bookId ?? "")) ? String(bookId) : null;
 }
 
@@ -3072,19 +3074,19 @@ export async function resolveDramaDetails(
             title: String(
               ch["chapterName"] ?? ch["title"] ?? ch["name"] ?? `Episode ${idx + 1}`,
             ),
-            thumbnail:
-              typeof ch["chapterImg"] === "string" ? ch["chapterImg"] : undefined,
+            ...(typeof ch["chapterImg"] === "string" ? { thumbnail: ch["chapterImg"] } : {}),
             locked: Boolean(ch["isCharge"] === 1 || ch["locked"]),
           };
         })
       : buildPlaceholderEpisodes(base.episodes);
 
+  const episodeCount = Math.max(base.episodes ?? 0, episodeList.length);
   return setCached(
     `drama:${slug}`,
     {
       ...base,
       sourceId: bookId,
-      episodes: Math.max(base.episodes ?? 0, episodeList.length) || undefined,
+      ...(episodeCount > 0 ? { episodes: episodeCount } : {}),
       episodeList,
     },
     15 * 60 * 1000,
