@@ -2787,7 +2787,7 @@ function setCached<T>(key: string, value: T, ttlMs: number): T {
 
 function getUpstreamBaseUrl(): string {
   const envUrl =
-    typeof process !== "undefined" ? process.env?.DRAMA_UPSTREAM_URL : undefined;
+    typeof process !== "undefined" ? process.env?.["DRAMA_UPSTREAM_URL"] : undefined;
   return (envUrl || "https://shortdrama.beatr.workers.dev").replace(/\/+$/, "");
 }
 
@@ -2853,24 +2853,24 @@ async function fetchJsonSafe(
 }
 
 function mapApiBookToDrama(raw: Record<string, unknown>): Drama | null {
-  const bookId = String(raw.bookId ?? raw.id ?? "").trim();
-  const title = String(raw.bookName ?? raw.title ?? "").trim();
+  const bookId = String(raw["bookId"] ?? raw["id"] ?? "").trim();
+  const title = String(raw["bookName"] ?? raw["title"] ?? "").trim();
   if (!isRealBookId(bookId) || !title) return null;
 
   const slug = slugifyTitle(title, bookId);
-  const episodes = Number(raw.totalEpisodes ?? raw.chapterCount ?? 0);
-  const tags = Array.isArray(raw.tags)
-    ? raw.tags.map((t) => String(t)).filter(Boolean)
+  const episodes = Number(raw["totalEpisodes"] ?? raw["chapterCount"] ?? 0);
+  const tags = Array.isArray(raw["tags"])
+    ? raw["tags"].map((t) => String(t)).filter(Boolean)
     : [];
 
   const drama: Drama = {
     slug,
     title,
-    description: String(raw.introduction ?? raw.description ?? ""),
+    description: String(raw["introduction"] ?? raw["description"] ?? ""),
     genres: tags.length > 0 ? tags : ["Drama"],
-    poster: String(raw.coverWap ?? raw.cover ?? ""),
+    poster: String(raw["coverWap"] ?? raw["cover"] ?? ""),
     episodes: Number.isFinite(episodes) && episodes > 0 ? episodes : undefined,
-    viewCount: parseCompactCount(raw.playCount),
+    viewCount: parseCompactCount(raw["playCount"]),
     sourceId: bookId,
     provider: "dramabox",
   };
@@ -2957,12 +2957,12 @@ export async function findDramaAsync(slug: string): Promise<Drama | undefined> {
     if (detailJson && typeof detailJson === "object") {
       const root = detailJson as Record<string, unknown>;
       const layer1 =
-        root.data && typeof root.data === "object"
-          ? (root.data as Record<string, unknown>)
+        root["data"] && typeof root["data"] === "object"
+          ? (root["data"] as Record<string, unknown>)
           : root;
       const layer2 =
-        layer1.data && typeof layer1.data === "object"
-          ? (layer1.data as Record<string, unknown>)
+        layer1["data"] && typeof layer1["data"] === "object"
+          ? (layer1["data"] as Record<string, unknown>)
           : layer1;
       const mapped = mapApiBookToDrama({ ...layer2, bookId });
       if (mapped) {
@@ -3023,12 +3023,12 @@ async function resolveUpstreamBookId(
 
   const exact = hits.find(
     (item) =>
-      String(item.bookName ?? item.title ?? "")
+      String(item["bookName"] ?? item["title"] ?? "")
         .trim()
         .toLowerCase() === drama.title.trim().toLowerCase(),
   );
   const picked = exact ?? hits[0];
-  const bookId = picked.bookId ?? picked.id ?? picked.book_id;
+  const bookId = picked["bookId"] ?? picked["id"] ?? picked["book_id"];
   return isRealBookId(String(bookId ?? "")) ? String(bookId) : null;
 }
 
@@ -3061,20 +3061,20 @@ export async function resolveDramaDetails(
     rawChapters.length > 0
       ? rawChapters.map((ch, idx) => {
           const epNum = Number(
-            ch.episode ??
-              ch.number ??
-              (typeof ch.chapterIndex === "number"
-                ? ch.chapterIndex + 1
+            ch["episode"] ??
+              ch["number"] ??
+              (typeof ch["chapterIndex"] === "number"
+                ? ch["chapterIndex"] + 1
                 : idx + 1),
           );
           return {
             number: Number.isFinite(epNum) && epNum > 0 ? epNum : idx + 1,
             title: String(
-              ch.chapterName ?? ch.title ?? ch.name ?? `Episode ${idx + 1}`,
+              ch["chapterName"] ?? ch["title"] ?? ch["name"] ?? `Episode ${idx + 1}`,
             ),
             thumbnail:
-              typeof ch.chapterImg === "string" ? ch.chapterImg : undefined,
-            locked: Boolean(ch.isCharge === 1 || ch.locked),
+              typeof ch["chapterImg"] === "string" ? ch["chapterImg"] : undefined,
+            locked: Boolean(ch["isCharge"] === 1 || ch["locked"]),
           };
         })
       : buildPlaceholderEpisodes(base.episodes);
@@ -3108,7 +3108,7 @@ export async function resolveEpisodeSource(
   }
 
   const rawOverrides =
-    typeof process !== "undefined" ? process.env?.DRAMA_STREAM_OVERRIDES : undefined;
+    typeof process !== "undefined" ? process.env?.["DRAMA_STREAM_OVERRIDES"] : undefined;
   if (rawOverrides) {
     try {
       const parsed = JSON.parse(rawOverrides) as Record<
@@ -3142,26 +3142,26 @@ export async function resolveEpisodeSource(
   if (streamJson && typeof streamJson === "object") {
     const root = streamJson as Record<string, unknown>;
     const layer1 =
-      root.data && typeof root.data === "object"
-        ? (root.data as Record<string, unknown>)
+      root["data"] && typeof root["data"] === "object"
+        ? (root["data"] as Record<string, unknown>)
         : root;
     const layer2 =
-      layer1.data && typeof layer1.data === "object"
-        ? (layer1.data as Record<string, unknown>)
+      layer1["data"] && typeof layer1["data"] === "object"
+        ? (layer1["data"] as Record<string, unknown>)
         : layer1;
     const chapter =
-      layer2.chapter && typeof layer2.chapter === "object"
-        ? (layer2.chapter as Record<string, unknown>)
+      layer2["chapter"] && typeof layer2["chapter"] === "object"
+        ? (layer2["chapter"] as Record<string, unknown>)
         : layer2;
     const video =
-      chapter.video && typeof chapter.video === "object"
-        ? (chapter.video as Record<string, unknown>)
+      chapter["video"] && typeof chapter["video"] === "object"
+        ? (chapter["video"] as Record<string, unknown>)
         : chapter;
 
-    const mp4Url = typeof video.mp4 === "string" ? video.mp4.trim() : "";
-    const m3u8Url = typeof video.m3u8 === "string" ? video.m3u8.trim() : "";
+    const mp4Url = typeof video["mp4"] === "string" ? video["mp4"].trim() : "";
+    const m3u8Url = typeof video["m3u8"] === "string" ? video["m3u8"].trim() : "";
     const fallbackDirect = String(
-      video.streamUrl ?? video.url ?? video.videoUrl ?? "",
+      video["streamUrl"] ?? video["url"] ?? video["videoUrl"] ?? "",
     ).trim();
 
     if (mp4Url.startsWith("http")) {
