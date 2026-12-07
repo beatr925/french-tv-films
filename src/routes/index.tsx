@@ -44,7 +44,7 @@ function Index() {
       <div className="bg-ink [min-height:100vh]">
         <SiteHeader />
         <h1 className="sr-only">{HOME_TITLE}</h1>
-            <div className={"pt-20 \x6dd:\x70t-[\x3120px] pb-12 \x6dd:\x70b-[\x348px] [&]:relative [&]:select-none [overflow:hidden] [width:100%]"} style={{ background: "linear-gradient(rgb(10, 10, 10) 0%, rgb(16, 8, 24) 50%, rgb(10, 10, 10) 100%)" }}>
+            <div className={"pt-8 md:pt-12 pb-12 \x6dd:\x70b-[\x348px] [&]:relative [&]:select-none [overflow:hidden] [width:100%]"} style={{ background: "linear-gradient(rgb(10, 10, 10) 0%, rgb(16, 8, 24) 50%, rgb(10, 10, 10) 100%)" }}>
           <Suspense fallback={<div aria-busy="true" style={{ height: "453px" }} />}>
             <Await promise={home}>{(data) => <HeroCarousel slides={data.featured} />}</Await>
           </Suspense>
