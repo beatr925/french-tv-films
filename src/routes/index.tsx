@@ -5,7 +5,6 @@ import { Await, createFileRoute, Link, useRouter } from "@tanstack/react-router"
 import { formatCount } from "@/lib/drama-format";
 import { homeQuery } from "@/lib/drama-queries";
 import type { Drama, HomeData } from "@/lib/drama-types";
-import capturedCSS from "../styles/pages/index.css?raw";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { SiteFooter, SiteHeader } from "../components/SiteHeader";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -40,16 +39,15 @@ function Index() {
   const { home } = Route.useLoaderData();
   return (
     <>
-      <style>{capturedCSS}</style>
       <div className="bg-ink [min-height:100vh]">
         <SiteHeader />
         <h1 className="sr-only">{HOME_TITLE}</h1>
-            <div className={"pt-8 md:pt-12 pb-12 \x6dd:\x70b-[\x348px] [&]:relative [&]:select-none [overflow:hidden] [width:100%]"} style={{ background: "linear-gradient(rgb(10, 10, 10) 0%, rgb(16, 8, 24) 50%, rgb(10, 10, 10) 100%)" }}>
+            <div className={"pt-8 md:pt-12 pb-12 md:pb-[48px] [&]:relative [&]:select-none [overflow:hidden] [width:100%]"} style={{ background: "linear-gradient(rgb(10, 10, 10) 0%, rgb(16, 8, 24) 50%, rgb(10, 10, 10) 100%)" }}>
           <Suspense fallback={<div aria-busy="true" style={{ height: "453px" }} />}>
             <Await promise={home}>{(data) => <HeroCarousel slides={data.featured} />}</Await>
           </Suspense>
         </div>
-          <main className={"max-w-[1640px] \x6dx-auto \x70x-4 \x6dd:\x70x-[\x34vw] \x73pace-y-8 \x6dd:\x73pace-y-10 [padding-bottom:4rem] [padding-top:1.5rem]"}>
+          <main className={"max-w-[1640px] mx-auto px-4 md:px-[4vw] space-y-8 md:space-y-10 [padding-bottom:4rem] [padding-top:1.5rem]"}>
           <Suspense fallback={<ShelfSkeleton />}>
             <Await promise={home}>{(data) => <HomeShelves home={data} />}</Await>
           </Suspense>
@@ -63,7 +61,7 @@ function Index() {
 const WATCHLIST_KEY = "dramagin-watchlist";
 const IDLE_BUTTON = "h-9 flex items-center justify-center rounded-md transition-colors bg-white/10 text-white hover:bg-white/20 [width:2.25rem]";
 const SAVED_BUTTON = "h-9 flex items-center justify-center rounded-md transition-colors bg-[#f70367] text-white hover:bg-[#d9025a] [width:2.25rem]";
-const CARD_WIDTH = "w-[30%] \x73m:\x77-[\x322%] \x6dd:\x77-[\x316%] \x6cg:\x77-[\x313%] shrink-0";
+const CARD_WIDTH = "w-[30%] sm:w-[22%] md:w-[16%] lg:w-[13%] shrink-0";
 
 // The backend's cover addresses end in a resize suffix ("@w=240&h=400") that the image host rejects.
 function posterSrc(poster: string): string {
@@ -154,7 +152,7 @@ function DramaShelf({
   return (
     <section className={"[&]:relative"}>
       <div className="flex items-center justify-between mb-3 [padding-left:0.25rem] [padding-right:0.25rem]">
-        <h2 className={"text-white \x74ext-lg \x6dd:\x74ext-xl \x66ont-bold"}>{title}</h2>
+        <h2 className={"text-white text-lg md:text-xl font-bold"}>{title}</h2>
         <div className="hidden md:flex items-center gap-2">
           {([-1, 1] as const).map((direction) => (
             <button
@@ -172,7 +170,7 @@ function DramaShelf({
         </div>
       </div>
       <div className={"group/row [&]:relative"}>
-        <div ref={scroller} className={"flex gap-2 \x6dd:\x67ap-3 [overflow-x:auto] [padding-bottom:0.25rem] [scrollbar-width:none]"}>
+        <div ref={scroller} className={"flex gap-2 md:gap-3 [overflow-x:auto] [padding-bottom:0.25rem] [scrollbar-width:none]"}>
           {items.map((drama) => (
             <DramaCard key={drama.slug} drama={drama} saved={saved.includes(drama.slug)} onToggleSaved={onToggleSaved} />
           ))}
@@ -221,17 +219,17 @@ function DramaCard({
   }
 
   return (
-          <div className={"w-[30%] \x73m:\x77-[\x322%] \x6dd:\x77-[\x316%] \x6cg:\x77-[\x313%] shrink-0"}>
+          <div className={"w-[30%] sm:w-[22%] md:w-[16%] lg:w-[13%] shrink-0"}>
             <div className={"group [&]:relative [width:100%]"}>
-              <div className={"rounded-lg \x62g-white/\x35 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
+              <div className={"rounded-lg bg-white/5 [&]:aspect-[3/4] [&]:relative [overflow:hidden]"}>
                 <Link className={"block h-full [&]:text-left [width:100%]"} aria-label={`Play ${drama.title}`} to="/drama/$slug" params={{ slug: drama.slug }}>
-                  <img className={"h-full \x74ransition-transform \x64uration-300 \x67roup-hover:\x73cale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt={drama.title} decoding="async" loading="lazy" src={posterSrc(drama.poster)} />
+                  <img className={"h-full transition-transform duration-300 group-hover:scale-105 [&]:object-cover [transition-property:transform] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [width:100%]"} alt={drama.title} decoding="async" loading="lazy" src={posterSrc(drama.poster)} />
                 </Link>
-                <div className={"hidden \x6dd:\x66lex \x69nset-x-0 h-[62%] \x62g-linear-to-b \x66rom-[#\x3141418]/\x395 \x74o-[#\x30a0a0d] flex-col \x74ranslate-y-full \x67roup-hover:\x74ranslate-y-0 \x74ransition-transform \x64uration-300 pointer-events-none \x67roup-hover:\x70ointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
-                  <div className={"\x74ext-white/\x350 text-[11px] \x66ont-medium"}>{drama.genres[0] ?? "Drama"}</div>
-                  <p className={"mt-1.5 \x74ext-white/\x385 \x74ext-xs \x6ceading-snug \x6cine-clamp-4 [&]:flex-1 [-webkit-box-orient:vertical] [-webkit-line-clamp:4] [overflow:hidden]"}>{drama.description}</p>
+                <div className={"hidden md:flex inset-x-0 h-[62%] bg-linear-to-b from-[#141418]/95 to-[#0a0a0d] flex-col translate-y-full group-hover:translate-y-0 transition-transform duration-300 pointer-events-none group-hover:pointer-events-auto [&]:absolute [&]:text-left [bottom:0px] [padding:0.75rem] [transition-property:transform] [transition-timing-function:cubic-bezier(0,0,0.2,1)]"}>
+                  <div className={"text-white/50 text-[11px] font-medium"}>{drama.genres[0] ?? "Drama"}</div>
+                  <p className={"mt-1.5 text-white/85 text-xs leading-snug line-clamp-4 [&]:flex-1 [-webkit-box-orient:vertical] [-webkit-line-clamp:4] [overflow:hidden]"}>{drama.description}</p>
                   <div className="mt-2.5 flex items-center [gap:0.375rem]">
-                    <Link className={"flex items-center justify-center \x62g-[#\x6670367] \x68over:\x62g-[#\x649025a] text-white \x66ont-semibold \x74ext-sm \x70y-2 rounded-md \x61ctive:\x73cale-95 transition-all [&]:flex-1 [gap:0.375rem]"} aria-label={`Play ${drama.title}`} to="/drama/$slug" params={{ slug: drama.slug }}><svg className="h-3.5 [width:0.875rem]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.841z" /></svg>Play</Link>
+                    <Link className={"flex items-center justify-center bg-[#f70367] hover:bg-[#d9025a] text-white font-semibold text-sm py-2 rounded-md active:scale-95 transition-all [&]:flex-1 [gap:0.375rem]"} aria-label={`Play ${drama.title}`} to="/drama/$slug" params={{ slug: drama.slug }}><svg className="h-3.5 [width:0.875rem]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.841z" /></svg>Play</Link>
                     <button className={saved ? SAVED_BUTTON : IDLE_BUTTON} aria-label={saved ? "Remove from list" : "Add to list"} aria-pressed={saved} onClick={() => onToggleSaved(drama.slug)} type="button">
                       <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
@@ -250,10 +248,10 @@ function DramaCard({
                 </div>
               </div>
               <div className={"mt-1.5 [&]:text-left [padding-left:0.125rem] [padding-right:0.125rem]"}>
-                <h3 className={"\x74ext-white/\x390 \x74ext-xs \x73m:\x74ext-sm \x66ont-medium \x6ceading-tight \x6cine-clamp-2 h-[2.5em] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [overflow:hidden]"}>
-                  <Link className={"\x68over:\x74ext-white transition-colors"} to="/drama/$slug" params={{ slug: drama.slug }}>{drama.title}</Link>
+                <h3 className={"text-white/90 text-xs sm:text-sm font-medium leading-tight line-clamp-2 h-[2.5em] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [overflow:hidden]"}>
+                  <Link className={"hover:text-white transition-colors"} to="/drama/$slug" params={{ slug: drama.slug }}>{drama.title}</Link>
                 </h3>
-                {drama.viewCount !== undefined ? <p className={"\x74ext-white/\x340 text-[10px] \x73m:\x74ext-xs mt-1 flex items-center gap-1"}><svg className="h-3 shrink-0 [width:0.75rem]" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path clipRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" fillRule="evenodd" /></svg>{formatCount(drama.viewCount)}</p> : drama.episodes !== undefined ? <p className={"\x74ext-white/\x340 text-[10px] \x73m:\x74ext-xs mt-1 flex items-center gap-1"}>{drama.episodes} episodes</p> : null}
+                {drama.viewCount !== undefined ? <p className={"text-white/40 text-[10px] sm:text-xs mt-1 flex items-center gap-1"}><svg className="h-3 shrink-0 [width:0.75rem]" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path clipRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" fillRule="evenodd" /></svg>{formatCount(drama.viewCount)}</p> : drama.episodes !== undefined ? <p className={"text-white/40 text-[10px] sm:text-xs mt-1 flex items-center gap-1"}>{drama.episodes} episodes</p> : null}
               </div>
             </div>
           </div>

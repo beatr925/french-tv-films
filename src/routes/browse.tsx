@@ -9,7 +9,6 @@ import {
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount } from "@/lib/drama-format";
 import { browseQuery } from "@/lib/drama-queries";
-import capturedCSS from "../styles/pages/browse.css?raw";
 
 type BrowseSearch = { q?: string; genre?: number };
 
@@ -95,14 +94,8 @@ function BrowsePage() {
 
   return (
     <>
-      <style>{capturedCSS}</style>
-      <style>
-        {
-          '@layer imported-inline{[data-site-import-svg-default-fit="contain"]{object-fit:contain}}'
-        }
-      </style>
       <div className="text-center [width:100%]" id="root">
-        <div className="bg-ink font-poppins text-white [&]:text-left [min-height:100vh]">
+        <div className="bg-ink text-white [&]:text-left [min-height:100vh]">
           <SiteHeader />
           <main className="px-4 md:px-[4vw] py-8 md:py-12 [&]:max-w-[1640px] [margin-left:auto] [margin-right:auto]">
             <nav className="mb-6" aria-label="Breadcrumb">
