@@ -29,17 +29,16 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Imported site (shortical.com)
+## Site shell and brand
 
-- Imported pages stay as markup in their own route file under `src/routes/`; do not split a page across files. Why: the importer re-adds pages by route and expects that layout.
-- Controls the import ships as plain buttons (header and menu navigation, phone menu, cookie notice) are wired in `src/hooks/use-imported-site-controls.ts`; stateful sections are rebuilt as components in `src/components/` (e.g. `HeroCarousel`). Why: one place for behavior instead of handlers scattered through generated markup.
-- Imported media lives in `public/site-assets/`. Why: matches the paths the importer writes.
-- Use Tailwind v4 names (`bg-linear-to-*`) in imported markup. Why: v3 gradient classes render nothing here.
+- Brand name, URL and tagline come from `src/lib/site.ts`; header, footer, search box and page wrapper from `src/components/SiteHeader.tsx`. Why: one place to rebrand, and every page shares the same navigation.
+- No captured CSS from the imported site remains; every page is styled with Tailwind classes and the `ink-*` and `primary` tokens in `src/styles.css`. Why: unlayered captured CSS overrode Tailwind utilities in shared components.
+- Use Tailwind v4 names (`bg-linear-to-*`). Why: v3 gradient classes render nothing here.
 
-## Drama catalogue and detail page
+## Drama data
 
-- The catalogue lives in `src/lib/dramas.server.ts` and is read only through `getDramaPage` in `src/lib/dramas.functions.ts`. Why: keeps the whole list out of the browser bundle; move it to a database table once it grows or episodes get video sources.
-- `src/routes/drama.$slug.tsx` is hand-built (not imported markup) and uses `SiteHeader`/`SiteFooter` plus the `ink-*` and `primary` tokens in `src/styles.css`. Why: imported pages carry their own captured CSS, which is absent here.
-- Video playback plugs into `src/components/DramaWatchPanel.tsx`. Why: one seam for the player once a licensed source exists.
-- Imported cards reach the detail page through `use-imported-site-controls.ts` (Play buttons and `/drama/` links). Why: imported markup stays untouched.
-
+- No drama, genre, episode or stream address is stored in the app: everything is fetched from the owner's backend in `src/lib/dramas.server.ts` (base URL overridable with `DRAMA_UPSTREAM_URL`) and reaches pages only through `src/lib/dramas.functions.ts` and `src/lib/drama-queries.ts`. Why: the backend is the single source of truth, so a drama it drops must disappear here too.
+- A drama's page address ends in its backend id (`<title>-<id>`); an address without one is not found. Why: the id is the only stable key the backend offers.
+- An episode is playable only when the backend's chapter list gives it a stream address; never fall back to the backend's `/api/stream` redirect. Why: that redirect returns episode 1 for every episode.
+- Search asks the backend first and falls back to matching the backend's current listings. Why: the backend's search endpoint currently returns nothing.
+- Video playback lives in `src/components/DramaWatchPanel.tsx`. Why: one seam for the player.
