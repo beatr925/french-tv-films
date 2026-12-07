@@ -110,6 +110,11 @@ function genreLead(drama: Drama): string {
 
 function DramaDetailPage() {
   const { slug } = Route.useParams();
+  // Keyed by address so the chosen episode and player reset when moving to another drama.
+  return <DramaDetail key={slug} slug={slug} />;
+}
+
+function DramaDetail({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(dramaPageQuery(slug));
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [theaterMode, setTheaterMode] = useState(false);
