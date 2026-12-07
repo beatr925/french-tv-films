@@ -32,7 +32,7 @@ use the editor.
 ## Site shell and brand
 
 - Brand name, URL and tagline come from `src/lib/site.ts`; header, footer, search box and page wrapper from `src/components/SiteHeader.tsx`. Why: one place to rebrand, and every page shares the same navigation.
-- The home and Browse pages still load captured CSS from `src/styles/pages/` for their card markup; new pages use the `ink-*` and `primary` tokens in `src/styles.css` instead. Why: captured CSS only exists for those two pages.
+- No captured CSS from the imported site remains; every page is styled with Tailwind classes and the `ink-*` and `primary` tokens in `src/styles.css`. Why: unlayered captured CSS overrode Tailwind utilities in shared components.
 - Use Tailwind v4 names (`bg-linear-to-*`). Why: v3 gradient classes render nothing here.
 
 ## Drama data
