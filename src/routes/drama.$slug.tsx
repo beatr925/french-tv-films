@@ -26,14 +26,14 @@ export const Route = createFileRoute("/drama/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "Drama not found | Shortical" },
+          { title: "Drama not found | Dramagin" },
           { name: "robots", content: "noindex" },
         ],
       };
     }
     const { drama } = loaderData;
-    const path = `/drama/${params.slug}`;
-    const title = `${drama.title} — Watch Full Episodes | Shortical`;
+    const path = `https://dramagin.lovable.app/drama/${params.slug}`;
+    const title = `${drama.title} — Watch Full Episodes | Dramagin`;
     const description = truncateText(
       `${genreLead(drama)} ${drama.description}`,
       158,
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/drama/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "video.tv_show" },
         { property: "og:url", content: path },
-        { property: "og:site_name", content: "Shortical" },
+        { property: "og:site_name", content: "Dramagin" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
@@ -76,12 +76,12 @@ export const Route = createFileRoute("/drama/$slug")({
               {
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+                  { "@type": "ListItem", position: 1, name: "Home", item: "https://dramagin.lovable.app/" },
                   {
                     "@type": "ListItem",
                     position: 2,
                     name: "Browse",
-                    item: "/browse",
+                    item: "https://dramagin.lovable.app/browse",
                   },
                   {
                     "@type": "ListItem",
@@ -104,8 +104,8 @@ export const Route = createFileRoute("/drama/$slug")({
 function genreLead(drama: Drama): string {
   const genres = drama.genres.slice(0, 2).join(" and ");
   return genres
-    ? `${drama.title} is a ${genres} short drama on Shortical.`
-    : `${drama.title} is a short drama on Shortical.`;
+    ? `${drama.title} is a ${genres} short drama on Dramagin.`
+    : `${drama.title} is a short drama on Dramagin.`;
 }
 
 function DramaDetailPage() {

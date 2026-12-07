@@ -6,6 +6,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount } from "@/lib/drama-format";
 import { browseQuery } from "@/lib/drama-queries";
 import capturedCSS from "../styles/pages/browse.css?raw";
@@ -27,19 +28,21 @@ export const Route = createFileRoute("/browse")({
   },
   head: () => ({
     meta: [
-      { title: "All Short Dramas — Watch Free Online | Shortical" },
+      { title: "All Short Dramas — Watch Free Online | Dramagin" },
       {
         name: "description",
-        content: "Browse and search every short drama on Shortical, then start watching in one tap.",
+        content: "Browse and search every short drama on Dramagin, then start watching in one tap.",
       },
-      { property: "og:title", content: "All Short Dramas — Watch Free Online | Shortical" },
+      { property: "og:title", content: "All Short Dramas — Watch Free Online | Dramagin" },
       {
         property: "og:description",
-        content: "Browse and search every short drama on Shortical, then start watching in one tap.",
+        content: "Browse and search every short drama on Dramagin, then start watching in one tap.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://dramagin.lovable.app/browse" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://dramagin.lovable.app/browse" }],
   }),
   component: BrowsePage,
   errorComponent: BrowseError,
@@ -99,7 +102,8 @@ function BrowsePage() {
         }
       </style>
       <div className="text-center [width:100%]" id="root">
-        <div className="bg-[#0c0c26] font-poppins text-white [&]:text-left [min-height:100vh]">
+        <div className="bg-ink font-poppins text-white [&]:text-left [min-height:100vh]">
+          <SiteHeader />
           <main className="px-4 md:px-[4vw] py-8 md:py-12 [&]:max-w-[1640px] [margin-left:auto] [margin-right:auto]">
             <nav className="mb-6" aria-label="Breadcrumb">
               <ol className="flex text-sm text-white/50 [&]:items-center [&]:flex-wrap [gap:0.5rem]">
@@ -200,6 +204,7 @@ function BrowsePage() {
               </div>
             </div>
           </main>
+          <SiteFooter />
         </div>
       </div>
     </>
