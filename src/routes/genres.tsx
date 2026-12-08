@@ -4,8 +4,8 @@ import { LoadFailed, SitePage } from "@/components/SiteHeader";
 import { genresQuery } from "@/lib/drama-queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const TITLE = `Browse Short Dramas by Genre | ${SITE_NAME}`;
-const DESCRIPTION = `Pick a genre and find short dramas to watch on ${SITE_NAME}: romance, revenge, fantasy and more.`;
+const TITLE = `Free Short Dramas by Genre — Romance, Revenge & More | ${SITE_NAME}`;
+const DESCRIPTION = `Pick a genre and watch free short dramas online on ${SITE_NAME}: romance, revenge, werewolf, CEO, mafia, fantasy and more.`;
 
 export const Route = createFileRoute("/genres")({
   loader: ({ context }) => context.queryClient.ensureQueryData(genresQuery()),
@@ -30,7 +30,7 @@ function GenresPage() {
   const { data: genres } = useSuspenseQuery(genresQuery());
   return (
     <SitePage>
-      <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">Browse short dramas by genre</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">Browse free short dramas by genre</h1>
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {genres.map((genre) => (
           <li key={genre.id}>

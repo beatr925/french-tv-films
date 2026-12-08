@@ -30,12 +30,17 @@ export const getBrowseDramas = createServerFn({ method: "GET" })
       .parse(input ?? {}),
   )
   .handler(async ({ data }): Promise<BrowseResult> => {
-    if (data.q) return { dramas: await searchDramas(data.q), genre: null };
+    if (data.q) return { ...(await searchDramas(data.q)), genre: null, query: data.q };
     if (data.genre !== undefined) {
       const [dramas, genres] = await Promise.all([getGenreDramas(data.genre), loadGenres()]);
-      return { dramas, genre: genres.find((item) => item.id === data.genre) ?? null };
+      return {
+        dramas,
+        related: [],
+        genre: genres.find((item) => item.id === data.genre) ?? null,
+        query: null,
+      };
     }
-    return { dramas: await getCatalog(), genre: null };
+    return { dramas: await getCatalog(), related: [], genre: null, query: null };
   });
 
 // Returns null for an unknown slug; the route turns that into its not-found page.

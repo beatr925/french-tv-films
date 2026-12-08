@@ -9,6 +9,8 @@ import {
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount } from "@/lib/drama-format";
 import { browseQuery } from "@/lib/drama-queries";
+import type { BrowseResult, Drama } from "@/lib/drama-types";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 type BrowseSearch = { q?: string; genre?: number };
 
@@ -22,31 +24,54 @@ export const Route = createFileRoute("/browse")({
     };
   },
   loaderDeps: ({ search }) => search,
-  loader: async ({ context, deps }) => {
-    await context.queryClient.ensureQueryData(browseQuery(deps));
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(browseQuery(deps)),
+  head: ({ loaderData }) => {
+    const { title, description, path, index } = browseSeo(loaderData);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: `${SITE_URL}${path}` },
+        { name: "twitter:card", content: "summary" },
+        // Search results and failed loads are not pages worth listing in search engines.
+        ...(index ? [] : [{ name: "robots", content: "noindex, follow" }]),
+      ],
+      links: [{ rel: "canonical", href: `${SITE_URL}${path}` }],
+    };
   },
-  head: () => ({
-    meta: [
-      { title: "All Short Dramas — Watch Free Online | Dramagin" },
-      {
-        name: "description",
-        content: "Browse and search every short drama on Dramagin, then start watching in one tap.",
-      },
-      { property: "og:title", content: "All Short Dramas — Watch Free Online | Dramagin" },
-      {
-        property: "og:description",
-        content: "Browse and search every short drama on Dramagin, then start watching in one tap.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://dramagin.lovable.app/browse" },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: "https://dramagin.lovable.app/browse" }],
-  }),
   component: BrowsePage,
   errorComponent: BrowseError,
   notFoundComponent: () => <BrowseMessage title="Page not found" />,
 });
+
+function browseSeo(data: BrowseResult | undefined) {
+  if (data?.genre) {
+    const name = data.genre.name;
+    return {
+      title: `${name} Short Dramas — Watch Free Online | ${SITE_NAME}`,
+      description: `Watch ${name} short dramas free online on ${SITE_NAME}. ${data.dramas.length} series to pick from, in bite-sized episodes, with no app to install.`,
+      path: `/browse?genre=${data.genre.id}`,
+      index: data.dramas.length > 0,
+    };
+  }
+  if (data?.query) {
+    return {
+      title: `Search results for “${data.query}” | ${SITE_NAME}`,
+      description: `Short dramas on ${SITE_NAME} matching “${data.query}”.`,
+      path: "/browse",
+      index: false,
+    };
+  }
+  return {
+    title: `Browse Free Short Dramas — Watch Online | ${SITE_NAME}`,
+    description: `Browse and search every free short drama on ${SITE_NAME}: romance, revenge, werewolf, CEO and fantasy series you can watch online without installing an app.`,
+    path: "/browse",
+    index: data !== undefined,
+  };
+}
 
 function BrowseError({ reset }: ErrorComponentProps) {
   const router = useRouter();
@@ -84,13 +109,18 @@ function BrowsePage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const {
-    data: { dramas, genre },
+    data: { dramas, genre, related },
   } = useSuspenseQuery(browseQuery(search));
   const heading = search.q
     ? `Results for “${search.q}”`
     : genre
       ? `${genre.name} short dramas`
-      : "All short dramas";
+      : "All free short dramas";
+  const intro = search.q
+    ? null
+    : genre
+      ? `Free ${genre.name} short dramas to watch online, one bite-sized episode at a time.`
+      : "Every short drama on Dramagin in one place. Watch free in your browser — no app, no sign-up.";
 
   return (
     <>
@@ -118,6 +148,7 @@ function BrowsePage() {
             </nav>
 
             <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">{heading}</h1>
+            {intro && <p className="mt-3 max-w-2xl text-sm text-white/60">{intro}</p>}
             <form
               key={search.q ?? ""}
               role="search"
@@ -133,7 +164,7 @@ function BrowsePage() {
                 name="q"
                 defaultValue={search.q ?? ""}
                 maxLength={100}
-                placeholder="Search dramas"
+                placeholder="Search by title, genre or story"
                 aria-label="Search dramas"
                 className="min-w-0 flex-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#f70367] focus:outline-hidden"
               />
@@ -153,53 +184,69 @@ function BrowsePage() {
               </p>
             )}
             {dramas.length === 0 && (
-              <p className="mt-8 text-white/70">No dramas match. Try a different word.</p>
+              <p className="mt-8 text-white/70">
+                No dramas match{search.q ? ` “${search.q}”` : ""}. Try a different word, or pick
+                one of the dramas below.
+              </p>
             )}
 
             <div className="mt-8">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
-                {dramas.map((drama) => (
-                  <article key={drama.slug} className="group">
-                    <Link
-                      to="/drama/$slug"
-                      params={{ slug: drama.slug }}
-                      className="block [text-decoration:inherit]"
-                    >
-                      <div className="rounded-lg bg-white/5 [&]:aspect-[3/4] [&]:relative [overflow:hidden]">
-                        <img
-                          className="h-full group-hover:scale-105 [&]:object-cover [transition-duration:0.3s] [transition-property:transform] [width:100%]"
-                          alt={`${drama.title} poster`}
-                          decoding="async"
-                          height={800}
-                          loading="lazy"
-                          src={drama.poster}
-                          width={600}
-                        />
-                      </div>
-                      <h2 className="mt-2 line-clamp-2 text-sm font-medium text-white group-hover:text-[#f70367]">
-                        {drama.title}
-                      </h2>
-                    </Link>
-                    <p className="mt-1 text-[11px] text-white/40">
-                      {[
-                        drama.viewCount !== undefined
-                          ? `${formatCount(drama.viewCount)} views`
-                          : null,
-                        drama.episodes !== undefined
-                          ? `${drama.episodes} episodes`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </article>
-                ))}
-              </div>
+              <DramaGrid dramas={dramas} />
             </div>
+
+            {related.length > 0 && (
+              <section className="mt-12" aria-labelledby="related-heading">
+                <h2 id="related-heading" className="text-lg font-bold md:text-xl">
+                  {dramas.length > 0 ? "Related dramas you might like" : "Popular right now"}
+                </h2>
+                <div className="mt-4">
+                  <DramaGrid dramas={related} />
+                </div>
+              </section>
+            )}
           </main>
           <SiteFooter />
         </div>
       </div>
     </>
+  );
+}
+
+function DramaGrid({ dramas }: { dramas: Drama[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
+      {dramas.map((drama) => (
+        <article key={drama.slug} className="group">
+          <Link
+            to="/drama/$slug"
+            params={{ slug: drama.slug }}
+            className="block [text-decoration:inherit]"
+          >
+            <div className="rounded-lg bg-white/5 [&]:aspect-[3/4] [&]:relative [overflow:hidden]">
+              <img
+                className="h-full group-hover:scale-105 [&]:object-cover [transition-duration:0.3s] [transition-property:transform] [width:100%]"
+                alt={`${drama.title} poster`}
+                decoding="async"
+                height={800}
+                loading="lazy"
+                src={drama.poster}
+                width={600}
+              />
+            </div>
+            <h3 className="mt-2 line-clamp-2 text-sm font-medium text-white group-hover:text-[#f70367]">
+              {drama.title}
+            </h3>
+          </Link>
+          <p className="mt-1 text-[11px] text-white/40">
+            {[
+              drama.viewCount !== undefined ? `${formatCount(drama.viewCount)} views` : null,
+              drama.episodes !== undefined ? `${drama.episodes} episodes` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </article>
+      ))}
+    </div>
   );
 }

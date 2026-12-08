@@ -42,4 +42,8 @@ export type BrowseResult = {
   dramas: Drama[];
   /** Set when the list is filtered to one genre. */
   genre: Genre | null;
+  /** The search text, when the list is a search result. */
+  query: string | null;
+  /** Suggestions shown when a search finds few or no dramas. */
+  related: Drama[];
 };

@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 import { formatCount } from "@/lib/drama-format";
 import {
   bookIdFromSlug,
-  filterDramas,
   mapBook,
   mapBooks,
   mapChapters,
 } from "@/lib/dramas.server";
+import { matchingGenres, rankDramas, relatedDramas } from "@/lib/drama-search";
 import { routeTree } from "@/routeTree.gen";
 
 const book = {
@@ -63,17 +63,53 @@ describe("drama pages", () => {
     expect(episodes[1]?.source).toBeUndefined();
   });
 
-  it("searches titles, genres and descriptions, title matches first", () => {
+  describe("search", () => {
     const dramas = mapBooks([
-      { ...book, bookId: "42000000002", bookName: "Office Romance", introduction: "A wolf in the office." },
+      { ...book, bookId: "42000000002", bookName: "Office Romance", introduction: "A wolf in the office.", tags: ["Romance", "CEO"] },
       book,
+      { ...book, bookId: "42000000003", bookName: "The Don's Bride", introduction: "She marries into a crime family.", tags: ["Mafia"] },
     ]);
-    expect(filterDramas(dramas, "wolf").map((drama) => drama.title)).toEqual([
-      "Caged by the Wolf King",
-      "Office Romance",
-    ]);
-    expect(filterDramas(dramas, "werewolves king")).toHaveLength(1);
-    expect(filterDramas(dramas, "zombie")).toHaveLength(0);
+    const titles = (query: string) => rankDramas(dramas, query).map((drama) => drama.title);
+
+    it("searches titles, genres and descriptions, title matches first", () => {
+      expect(titles("wolf")).toEqual(["Caged by the Wolf King", "Office Romance"]);
+      expect(titles("zombie")).toEqual([]);
+    });
+
+    it("keeps only dramas matching every searched word when there are any, else partial matches", () => {
+      expect(titles("office wolf")).toEqual(["Office Romance"]);
+      expect(titles("office zombie")).toEqual(["Office Romance"]);
+    });
+
+    it("forgives typos and unfinished words", () => {
+      expect(titles("romanse")).toEqual(["Office Romance"]);
+      expect(titles("werewolvs")[0]).toBe("Caged by the Wolf King");
+      expect(titles("maf")).toEqual(["The Don's Bride"]);
+    });
+
+    it("finds related content through words for the same kind of story", () => {
+      expect(titles("billionaire")).toEqual(["Office Romance"]);
+      expect(titles("gangster")).toEqual(["The Don's Bride"]);
+    });
+
+    it("ignores filler words, and lists everything when only filler is searched", () => {
+      expect(titles("watch free mafia drama")).toEqual(["The Don's Bride"]);
+      expect(titles("free short dramas")).toHaveLength(3);
+    });
+
+    it("picks the genres a search names", () => {
+      const genres = [
+        { id: 1, name: "Werewolves" },
+        { id: 2, name: "Mafia" },
+      ];
+      expect(matchingGenres(genres, "wolf").map((genre) => genre.id)).toEqual([1]);
+    });
+
+    it("suggests dramas that share a genre with the results, never the results themselves", () => {
+      const [office, caged, don] = dramas;
+      const extra = mapBooks([{ ...book, bookId: "42000000004", bookName: "Moon Pack" }])[0]!;
+      expect(relatedDramas([caged!], [office!, caged!, don!, extra], 5)).toEqual([extra]);
+    });
   });
 
   it("shows counts the way the site does", () => {
