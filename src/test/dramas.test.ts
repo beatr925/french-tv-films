@@ -76,9 +76,9 @@ describe("drama pages", () => {
       expect(titles("zombie")).toEqual([]);
     });
 
-    it("puts dramas matching every searched word ahead of partial matches", () => {
-      expect(titles("office wolf")[0]).toBe("Office Romance");
-      expect(titles("office wolf")).toContain("Caged by the Wolf King");
+    it("keeps only dramas matching every searched word when there are any, else partial matches", () => {
+      expect(titles("office wolf")).toEqual(["Office Romance"]);
+      expect(titles("office zombie")).toEqual(["Office Romance"]);
     });
 
     it("forgives typos and unfinished words", () => {

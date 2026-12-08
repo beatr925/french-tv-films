@@ -113,8 +113,8 @@ export function searchTerms(query: string): string[] {
 
 /**
  * Dramas that match the search, best first. A drama matches when any searched word is found in
- * its title, genres or description, allowing typos, word beginnings and related words; dramas
- * matching more of the words come first, then title matches before genre and description ones.
+ * its title, genres or description, allowing typos, word beginnings and related words. When some
+ * dramas match every word only those are returned; title matches rank above genre and description.
  * A search made only of filler words returns every drama unchanged.
  */
 export function rankDramas(dramas: Drama[], query: string): Drama[] {
@@ -140,7 +140,9 @@ export function rankDramas(dramas: Drama[], query: string): Drama[] {
     return matched > 0 ? [{ drama, matched, score }] : [];
   });
 
-  return scored
+  // When some dramas match every searched word, the partial matches are only noise.
+  const full = scored.filter((entry) => entry.matched === terms.length);
+  return (full.length > 0 ? full : scored)
     .sort((a, b) => b.matched - a.matched || b.score - a.score)
     .map((entry) => entry.drama);
 }
