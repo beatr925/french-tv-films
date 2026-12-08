@@ -6,6 +6,7 @@ import type {
   Genre,
   HomeData,
 } from "./drama-types";
+import { matchingGenres, rankDramas, relatedDramas } from "./drama-search";
 
 // Every drama, episode and stream address comes from the owner's Cloudflare backend.
 // Nothing about the catalogue is stored in this app.
@@ -21,6 +22,10 @@ const FEATURED_LIMIT = 7;
 const GENRE_SHELF_COUNT = 6;
 const GENRE_SHELF_MIN_ITEMS = 4;
 const LATEST_PAGES = [1, 2, 3, 4];
+const SEARCH_GENRE_LIMIT = 4;
+const SEARCH_RELATED_LIMIT = 12;
+// Below this many results the search page also suggests related dramas.
+const SEARCH_FEW_RESULTS = 6;
 
 type Json = Record<string, unknown>;
 type CacheEntry = { value: unknown; expiresAt: number };
@@ -156,19 +161,6 @@ export function mapChapters(value: unknown): DramaEpisode[] {
     .sort((a, b) => a.number - b.number);
 }
 
-/** Dramas whose title, genres or description contain every word of the search. */
-export function filterDramas(dramas: Drama[], query: string): Drama[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return dramas;
-  const scored = dramas.flatMap((drama) => {
-    const title = drama.title.toLowerCase();
-    const rest = `${drama.genres.join(" ")} ${drama.description}`.toLowerCase();
-    if (!words.every((word) => title.includes(word) || rest.includes(word))) return [];
-    return [{ drama, inTitle: words.every((word) => title.includes(word)) }];
-  });
-  return scored.sort((a, b) => Number(b.inTitle) - Number(a.inTitle)).map((entry) => entry.drama);
-}
-
 function toCard(drama: Drama): Drama {
   if (drama.description.length <= CARD_DESCRIPTION_LIMIT) return drama;
   return { ...drama, description: `${drama.description.slice(0, CARD_DESCRIPTION_LIMIT - 1).trimEnd()}…` };
@@ -255,11 +247,42 @@ export function getGenreDramas(genreId: number): Promise<Drama[]> {
   );
 }
 
-/** Asks the backend's search first; falls back to matching the backend's current listings. */
-export async function searchDramas(query: string): Promise<Drama[]> {
-  const hits = mapBooks(await fetchData(`/api/search?q=${encodeURIComponent(query)}`));
-  if (hits.length > 0) return hits.map(toCard);
-  return filterDramas(await getCatalog(), query);
+export type SearchResult = { dramas: Drama[]; related: Drama[] };
+
+/**
+ * Asks the backend's search first. When it has nothing, ranks the backend's current listings,
+ * plus the listings of any genre the search names, by how well they match.
+ */
+export async function searchDramas(query: string): Promise<SearchResult> {
+  const [backendHits, catalog] = await Promise.all([
+    fetchData(`/api/search?q=${encodeURIComponent(query)}`).then(mapBooks),
+    getCatalog(),
+  ]);
+  let dramas = backendHits.map(toCard);
+  let pool = catalog;
+  if (dramas.length === 0) {
+    const genres = matchingGenres(await getGenres().catch((): Genre[] => []), query).slice(
+      0,
+      SEARCH_GENRE_LIMIT,
+    );
+    const genreLists = await Promise.all(
+      genres.map(async (genre) =>
+        // A drama listed under a genre counts as that genre even when its own tags omit it.
+        (await getGenreDramas(genre.id)).map((drama) =>
+          drama.genres.includes(genre.name) ? drama : { ...drama, genres: [...drama.genres, genre.name] },
+        ),
+      ),
+    );
+    pool = merge(...genreLists, catalog);
+    dramas = rankDramas(pool, query);
+  }
+  const related =
+    dramas.length >= SEARCH_FEW_RESULTS
+      ? []
+      : dramas.length > 0
+        ? relatedDramas(dramas, pool, SEARCH_RELATED_LIMIT)
+        : catalog.slice(0, SEARCH_RELATED_LIMIT);
+  return { dramas, related };
 }
 
 /** A drama with its episodes and related dramas, or null when the backend doesn't have it. */
