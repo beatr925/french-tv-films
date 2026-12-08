@@ -14,6 +14,7 @@ import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as GenresRouteImport } from './routes/genres'
 import { Route as NewsroomRouteImport } from './routes/newsroom'
 import { Route as SitemapRouteImport } from './routes/sitemap'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DramaSlugRouteImport } from './routes/drama.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const SitemapRoute = SitemapRouteImport.update({
   path: '/sitemap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DramaSlugRoute = DramaSlugRouteImport.update({
   id: '/drama/$slug',
   path: '/drama/$slug',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/genres': typeof GenresRoute
   '/newsroom': typeof NewsroomRoute
   '/sitemap': typeof SitemapRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/drama/$slug': typeof DramaSlugRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/genres': typeof GenresRoute
   '/newsroom': typeof NewsroomRoute
   '/sitemap': typeof SitemapRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/drama/$slug': typeof DramaSlugRoute
 }
 export interface FileRoutesById {
@@ -70,14 +78,28 @@ export interface FileRoutesById {
   '/genres': typeof GenresRoute
   '/newsroom': typeof NewsroomRoute
   '/sitemap': typeof SitemapRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/drama/$slug': typeof DramaSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/browse' | '/genres' | '/newsroom' | '/sitemap' | '/drama/$slug'
+    | '/'
+    | '/browse'
+    | '/genres'
+    | '/newsroom'
+    | '/sitemap'
+    | '/sitemap.xml'
+    | '/drama/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/browse' | '/genres' | '/newsroom' | '/sitemap' | '/drama/$slug'
+  to:
+    | '/'
+    | '/browse'
+    | '/genres'
+    | '/newsroom'
+    | '/sitemap'
+    | '/sitemap.xml'
+    | '/drama/$slug'
   id:
     | '__root__'
     | '/'
@@ -85,6 +107,7 @@ export interface FileRouteTypes {
     | '/genres'
     | '/newsroom'
     | '/sitemap'
+    | '/sitemap.xml'
     | '/drama/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -94,6 +117,7 @@ export interface RootRouteChildren {
   GenresRoute: typeof GenresRoute
   NewsroomRoute: typeof NewsroomRoute
   SitemapRoute: typeof SitemapRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DramaSlugRoute: typeof DramaSlugRoute
 }
 
@@ -134,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/drama/$slug': {
       id: '/drama/$slug'
       path: '/drama/$slug'
@@ -150,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   GenresRoute: GenresRoute,
   NewsroomRoute: NewsroomRoute,
   SitemapRoute: SitemapRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   DramaSlugRoute: DramaSlugRoute,
 }
 export const routeTree = rootRouteImport

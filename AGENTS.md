@@ -40,5 +40,7 @@ use the editor.
 - No drama, genre, episode or stream address is stored in the app: everything is fetched from the owner's backend in `src/lib/dramas.server.ts` (base URL overridable with `DRAMA_UPSTREAM_URL`) and reaches pages only through `src/lib/dramas.functions.ts` and `src/lib/drama-queries.ts`. Why: the backend is the single source of truth, so a drama it drops must disappear here too.
 - A drama's page address ends in its backend id (`<title>-<id>`); an address without one is not found. Why: the id is the only stable key the backend offers.
 - An episode is playable only when the backend's chapter list gives it a stream address; never fall back to the backend's `/api/stream` redirect. Why: that redirect returns episode 1 for every episode.
-- Search asks the backend first and falls back to matching the backend's current listings. Why: the backend's search endpoint currently returns nothing.
+- Search asks the backend first; when it returns nothing, `src/lib/drama-search.ts` ranks the backend's listings (plus the listings of genres the search names) with typo tolerance and related-word groups. Why: the backend's search endpoint currently returns nothing.
+- Page copy and titles claim only what the catalogue holds; keywords for content the backend does not list are not targeted. Why: misleading pages lose visitors and rankings.
+- `/sitemap.xml` is built per request from the backend in `src/routes/sitemap[.]xml.tsx`; search-result pages are `noindex`. Why: search engines should list only dramas and genres that exist.
 - Video playback lives in `src/components/DramaWatchPanel.tsx`. Why: one seam for the player.

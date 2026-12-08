@@ -33,7 +33,7 @@ export const Route = createFileRoute("/drama/$slug")({
     }
     const { drama } = loaderData;
     const path = `https://dramagin.lovable.app/drama/${params.slug}`;
-    const title = `${drama.title} — Watch Full Episodes | Dramagin`;
+    const title = `Watch ${drama.title} Free Online — Short Drama | Dramagin`;
     const description = truncateText(
       `${genreLead(drama)} ${drama.description}`,
       158,
@@ -71,6 +71,7 @@ export const Route = createFileRoute("/drama/$slug")({
                 genre: drama.genres,
                 inLanguage: "en",
                 url: path,
+                ...(drama.poster.startsWith("https://") ? { image: drama.poster } : {}),
                 ...(drama.episodes ? { numberOfEpisodes: drama.episodes } : {}),
               },
               {
@@ -104,8 +105,8 @@ export const Route = createFileRoute("/drama/$slug")({
 function genreLead(drama: Drama): string {
   const genres = drama.genres.slice(0, 2).join(" and ");
   return genres
-    ? `${drama.title} is a ${genres} short drama on Dramagin.`
-    : `${drama.title} is a short drama on Dramagin.`;
+    ? `Watch ${drama.title}, a ${genres} short drama, free on Dramagin.`
+    : `Watch ${drama.title}, a short drama, free on Dramagin.`;
 }
 
 function DramaDetailPage() {

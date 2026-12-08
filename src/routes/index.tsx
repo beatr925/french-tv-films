@@ -9,9 +9,30 @@ import { HeroCarousel } from "../components/HeroCarousel";
 import { SiteFooter, SiteHeader } from "../components/SiteHeader";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const HOME_TITLE = `${SITE_NAME} — Watch Free Vertical Short Dramas Online`;
+const HOME_TITLE = `${SITE_NAME} — Watch Free Short Dramas Online, No App Needed`;
 const HOME_DESCRIPTION =
-  `Watch vertical short dramas on ${SITE_NAME}: trending series, romance, fantasy, revenge and more, one short episode at a time.`;
+  `Watch free short dramas online on ${SITE_NAME}: romance, revenge, werewolf, CEO and fantasy series in bite-sized vertical episodes. No app, no sign-up.`;
+
+// Answers to what people ask search engines about short dramas; every claim is true of this site.
+const HOME_ANSWERS = [
+  {
+    question: "Where can I watch free short dramas?",
+    answer: `Right here. ${SITE_NAME} streams short dramas in your browser on any phone, tablet or computer. Pick a series from the shelves above or search by title, genre or story.`,
+  },
+  {
+    question: `Is ${SITE_NAME} completely free?`,
+    answer: `Yes. There is no subscription, no coins to buy and no account to create. Some episodes may not be available to play yet; the ones that are cost nothing.`,
+  },
+  {
+    question: "Do I need an app to watch short dramas?",
+    answer: `No. Unlike short drama apps you have to download, ${SITE_NAME} works straight from the web: open a drama, tap an episode and it plays.`,
+  },
+  {
+    question: "What kinds of short dramas can I watch?",
+    answer:
+      "Vertical mini-series told in episodes of a minute or two: werewolf and fantasy romance, CEO and billionaire love stories, revenge and comeback plots, secret identities, mafia, marriage dramas and more.",
+  },
+];
 
 const EMPTY_HOME: HomeData = { featured: [], shelves: [] };
 
@@ -51,6 +72,30 @@ function Index() {
           <Suspense fallback={<ShelfSkeleton />}>
             <Await promise={home}>{(data) => <HomeShelves home={data} />}</Await>
           </Suspense>
+          <section className="border-t border-white/10 pt-10 text-left" aria-labelledby="about-heading">
+            <h2 id="about-heading" className="text-xl font-bold text-white md:text-2xl">
+              Free short dramas, ready to watch online
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-white/60">
+              {SITE_NAME} is a home for short drama series made for small screens. Browse{" "}
+              <Link to="/browse" className="text-white underline hover:text-[#f70367]">
+                every drama
+              </Link>{" "}
+              or{" "}
+              <Link to="/genres" className="text-white underline hover:text-[#f70367]">
+                pick a genre
+              </Link>{" "}
+              and start watching in one tap.
+            </p>
+            <dl className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
+              {HOME_ANSWERS.map((item) => (
+                <div key={item.question}>
+                  <dt className="text-base font-semibold text-white">{item.question}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-white/60">{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </main>
         <SiteFooter />
       </div>
