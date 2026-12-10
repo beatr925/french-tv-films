@@ -83,6 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "rGgRUwx0APqAZkgT6CACsybytBmzvGKM4ryGjyfwbqY" },
       { title: "Dramagin" },
       { name: "description", content: "Watch free vertical short dramas online on Dramagin." },
       { property: "og:title", content: "Dramagin" },
@@ -138,6 +139,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <style href="site-import-inline" precedence="imported-inline">{"@layer imported-inline;"}</style>
         <HeadContent />
+        <script src="https://analytics.ahrefs.com/analytics.js" data-key="S5X2lwC/Y4I7egeld/H4BQ" async />
       </head>
       <body {...importedDocument?.body}>
         {children}

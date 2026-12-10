@@ -31,6 +31,7 @@ use the editor.
 
 ## Site shell and brand
 
+- Keep site verification metadata and the Ahrefs analytics script in the root head. Why: they must appear on every page without duplication during navigation.
 - Brand name, URL and tagline come from `src/lib/site.ts`; header, footer, search box and page wrapper from `src/components/SiteHeader.tsx`. Why: one place to rebrand, and every page shares the same navigation.
 - No captured CSS from the imported site remains; every page is styled with Tailwind classes and the `ink-*` and `primary` tokens in `src/styles.css`. Why: unlayered captured CSS overrode Tailwind utilities in shared components.
 - Use Tailwind v4 names (`bg-linear-to-*`). Why: v3 gradient classes render nothing here.
