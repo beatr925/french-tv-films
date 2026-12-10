@@ -26,6 +26,7 @@ export type Drama = {
 export type DramaPage = {
   drama: Drama;
   related: Drama[];
+  genres: Genre[];
 };
 
 export type Genre = { id: number; name: string };
@@ -36,6 +37,7 @@ export type HomeData = {
   /** Dramas for the big carousel at the top of the home page. */
   featured: Drama[];
   shelves: DramaShelf[];
+  genres: Genre[];
 };
 
 export type BrowseResult = {

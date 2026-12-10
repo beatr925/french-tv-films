@@ -13,6 +13,8 @@ import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount, truncateText } from "@/lib/drama-format";
 import { dramaPageQuery } from "@/lib/drama-queries";
 import type { Drama } from "@/lib/drama-types";
+import { dramaSearchDescription, dramaSearchTitle, linkedGenres } from "@/lib/catalogue-seo";
+import { CatalogueLinks } from "@/components/CatalogueLinks";
 
 export const Route = createFileRoute("/drama/$slug")({
   loader: async ({ context, params }) => {
@@ -33,11 +35,8 @@ export const Route = createFileRoute("/drama/$slug")({
     }
     const { drama } = loaderData;
     const path = `https://dramagin.lovable.app/drama/${params.slug}`;
-    const title = `Watch ${drama.title} Free Online — Short Drama | Dramagin`;
-    const description = truncateText(
-      `${genreLead(drama)} ${drama.description}`,
-      158,
-    );
+    const title = dramaSearchTitle(drama.title);
+    const description = dramaSearchDescription(drama);
     return {
       meta: [
         { title },
@@ -102,13 +101,6 @@ export const Route = createFileRoute("/drama/$slug")({
   errorComponent: DramaError,
 });
 
-function genreLead(drama: Drama): string {
-  const genres = drama.genres.slice(0, 2).join(" and ");
-  return genres
-    ? `Watch ${drama.title}, a ${genres} short drama, free on Dramagin.`
-    : `Watch ${drama.title}, a short drama, free on Dramagin.`;
-}
-
 function DramaDetailPage() {
   const { slug } = Route.useParams();
   // Keyed by address so the chosen episode and player reset when moving to another drama.
@@ -121,7 +113,7 @@ function DramaDetail({ slug }: { slug: string }) {
   const [theaterMode, setTheaterMode] = useState(false);
 
   if (!data) return null;
-  const { drama, related } = data;
+  const { drama, related, genres } = data;
   const playableEpisodes = new Set(
     (drama.episodeList ?? []).filter((episode) => episode.source).map((episode) => episode.number),
   );
@@ -191,7 +183,10 @@ function DramaDetail({ slug }: { slug: string }) {
                   key={genre}
                   className="rounded-full border border-ink-foreground/15 px-3 py-1 text-xs text-ink-foreground/70"
                 >
-                  {genre}
+                  {linkedGenres([genre], genres).map((category) => (
+                    <Link key={category.id} to="/browse" search={{ genre: category.id }} className="hover:text-primary underline underline-offset-4">{genre}</Link>
+                  ))}
+                  {linkedGenres([genre], genres).length === 0 ? genre : null}
                 </li>
               ))}
             </ul>
@@ -316,11 +311,13 @@ function DramaDetail({ slug }: { slug: string }) {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
+                {item.description && <p className="mt-2 text-xs leading-relaxed text-ink-foreground/60">{truncateText(item.description, 135)}</p>}
               </li>
             ))}
           </ul>
         </section>
       )}
+      <CatalogueLinks dramas={[drama, ...related]} genres={genres} />
     </PageShell>
   );
 }

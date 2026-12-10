@@ -3,9 +3,10 @@ import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tan
 import { LoadFailed, SitePage } from "@/components/SiteHeader";
 import { genresQuery } from "@/lib/drama-queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { genreOverview } from "@/lib/catalogue-seo";
 
-const TITLE = `Free Short Dramas by Genre — Romance, Revenge & More | ${SITE_NAME}`;
-const DESCRIPTION = `Pick a genre and watch free short dramas online on ${SITE_NAME}: romance, revenge, werewolf, CEO, mafia, fantasy and more.`;
+const TITLE = `Short Drama Genres — Find Your Next Series | ${SITE_NAME}`;
+const DESCRIPTION = `Explore short drama genres on ${SITE_NAME}. Compare story themes, browse romance and revenge collections, and find a series with episodes available to watch online.`;
 
 export const Route = createFileRoute("/genres")({
   loader: ({ context }) => context.queryClient.ensureQueryData(genresQuery()),
@@ -31,16 +32,19 @@ function GenresPage() {
   return (
     <SitePage>
       <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">Browse free short dramas by genre</h1>
-      <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-foreground/70">Choose the kind of story you enjoy, then compare the series summaries in that collection. A drama can appear in more than one genre. Each series page includes its own story, episode list and related titles; locked episodes are not available to play yet.</p>
+      <p className="mt-3 text-sm text-ink-foreground/70">Already have a title in mind? <Link to="/browse" className="text-primary underline">Search the catalogue</Link> or check the <Link to="/sitemap" className="text-primary underline">A–Z series index</Link>.</p>
+      <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {genres.map((genre) => (
           <li key={genre.id}>
             <Link
               to="/browse"
               search={{ genre: genre.id }}
-              className="block rounded-lg bg-ink-foreground/5 px-4 py-4 text-sm font-medium transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="text-base font-semibold text-ink-foreground underline underline-offset-4 transition-colors hover:text-primary"
             >
-              {genre.name}
+              {genre.name} short dramas
             </Link>
+            <p className="mt-2 text-sm leading-relaxed text-ink-foreground/65">{genreOverview(genre.name)}</p>
           </li>
         ))}
       </ul>

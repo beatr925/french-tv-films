@@ -5,7 +5,7 @@ import { browseQuery, genresQuery } from "@/lib/drama-queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const TITLE = `All Series & Genres — Site Index | ${SITE_NAME}`;
-const DESCRIPTION = `Every short drama and genre on ${SITE_NAME}, listed on one page.`;
+const DESCRIPTION = `Find short drama titles in the ${SITE_NAME} A–Z series index. Open a series to read its story, check available episodes or explore collections by genre.`;
 const LINK = "text-sm text-ink-foreground/70 transition-colors hover:text-primary";
 
 export const Route = createFileRoute("/sitemap")({
@@ -40,6 +40,7 @@ function SiteIndexPage() {
   return (
     <SitePage>
       <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">Site index</h1>
+      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-foreground/70">Find a series by name below, or follow a genre to explore its collection. This index reflects the current catalogue; each drama opens its own story and episode list. For recommendations and new releases, visit <Link to="/" className="text-primary underline">Dramagin home</Link>, or <Link to="/browse" className="text-primary underline">search all dramas</Link>.</p>
 
       <section className="mt-8" aria-labelledby="index-genres">
         <h2 id="index-genres" className="text-lg font-bold md:text-xl">
