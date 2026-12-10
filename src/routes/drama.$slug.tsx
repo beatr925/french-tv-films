@@ -12,7 +12,6 @@ import { DramaWatchPanel } from "@/components/DramaWatchPanel";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { formatCount, truncateText } from "@/lib/drama-format";
 import { dramaPageQuery } from "@/lib/drama-queries";
-import type { Drama } from "@/lib/drama-types";
 import { dramaSearchDescription, dramaSearchTitle, linkedGenres } from "@/lib/catalogue-seo";
 import { CatalogueLinks } from "@/components/CatalogueLinks";
 
@@ -29,6 +28,11 @@ export const Route = createFileRoute("/drama/$slug")({
       return {
         meta: [
           { title: "Drama not found | Dramagin" },
+          { name: "description", content: "This drama could not be loaded. Explore the current Dramagin catalogue to find short drama stories and available episodes to watch online." },
+          { property: "og:title", content: "Drama unavailable | Dramagin" },
+          { property: "og:description", content: "Explore the current Dramagin catalogue for short drama stories and available episodes." },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary" },
           { name: "robots", content: "noindex" },
         ],
       };

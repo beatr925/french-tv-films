@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { Button } from "@/components/ui/button";
 
 const LOGO = "/site-assets/dramagin-logo.png";
 
@@ -14,7 +15,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-ink/95 text-left backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1640px] items-center gap-3 px-4 md:h-16 md:gap-8 md:px-[4vw]">
-        <Link to="/" className="flex shrink-0 items-center gap-2">
+        <Link to="/" aria-label={`${SITE_NAME} home`} className="flex shrink-0 items-center gap-2">
           <img className="h-9 w-9" alt="" height={36} width={36} src={LOGO} />
           <span className="hidden text-lg font-bold text-ink-foreground sm:inline md:text-xl">
             {SITE_NAME}
@@ -76,6 +77,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-foreground/60">
+            <li><Link to="/" className="transition-colors hover:text-ink-foreground">Home</Link></li>
             <li>
               <Link to="/browse" className="transition-colors hover:text-ink-foreground">
                 Browse
@@ -117,13 +119,13 @@ export function LoadFailed({ onRetry }: { onRetry: () => void }) {
     <SitePage>
       <div className="mx-auto max-w-md py-20 text-center">
         <h1 className="text-xl font-bold">The dramas couldn't be loaded right now</h1>
-        <button
+        <Button
           type="button"
           onClick={onRetry}
           className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-strong"
         >
           Try again
-        </button>
+        </Button>
       </div>
     </SitePage>
   );

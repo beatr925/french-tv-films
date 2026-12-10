@@ -45,3 +45,7 @@ use the editor.
 - Page copy and titles claim only what the catalogue holds; keywords for content the backend does not list are not targeted. Why: misleading pages lose visitors and rankings.
 - `/sitemap.xml` is built per request from the backend in `src/routes/sitemap[.]xml.tsx`; search-result pages are `noindex`. Why: search engines should list only dramas and genres that exist.
 - Video playback lives in `src/components/DramaWatchPanel.tsx`. Why: one seam for the player.
+- Catalogue copy and category-link resolution use `src/lib/catalogue-seo.ts` and `src/components/CatalogueLinks.tsx`; category links must resolve real backend IDs. Why: useful cross-links without invented collections or duplicated editorial logic.
+- Resolve homepage data before SSR head generation and preload only its first featured poster; mount images only for visible carousel slides. Why: early main-image discovery without downloading hidden posters.
+- Coalesce concurrent catalogue reads and dynamically load the HLS engine only for started HLS playback. Why: avoid duplicate upstream requests and unnecessary initial JavaScript.
+- Return an uncached 503 when sitemap sources fail, and omit lastmod without authoritative per-page dates. Why: crawlers must not mistake an incomplete catalogue for removed pages.

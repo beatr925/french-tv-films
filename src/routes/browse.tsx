@@ -4,6 +4,7 @@ import {
   createFileRoute,
   Link,
   useRouter,
+  notFound,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/browse")({
       context.queryClient.ensureQueryData(browseQuery(deps)),
       context.queryClient.ensureQueryData(genresQuery()),
     ]);
+    if (!deps.q && deps.genre && !result.genre) throw notFound();
     return result;
   },
   head: ({ loaderData }) => {
@@ -72,7 +74,7 @@ function browseSeo(data: BrowseResult | undefined) {
     return {
       title: `Search: ${truncateText(data.query, 35)} | ${SITE_NAME}`,
       description: `Short dramas on ${SITE_NAME} matching “${data.query}”.`,
-      path: "/browse",
+      path: `/browse?q=${encodeURIComponent(data.query)}`,
       index: false,
     };
   }
