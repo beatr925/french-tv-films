@@ -203,3 +203,8 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-primary-strong: var(--primary-strong);
 }
+
+:root {
+  --hero-shadow-active: rgba(0, 0, 0, 0.9) 0px 8px 40px;
+  --hero-shadow-side: rgba(0, 0, 0, 0.7) 0px 4px 20px;
+}

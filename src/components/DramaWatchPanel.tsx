@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Hls from "hls.js";
+import type Hls from "hls.js";
 import { AlertCircle, Film, Maximize2, Minimize2, Play, Tv } from "lucide-react";
 import type { Drama, EpisodeSource } from "@/lib/drama-types";
 import { getEpisodeStream } from "@/lib/dramas.functions";
@@ -71,20 +71,30 @@ export function DramaWatchPanel({
 
     let hls: Hls | null = null;
 
-    if (source.format === "hls" && Hls.isSupported()) {
-      hls = new Hls({ enableWorker: true });
-      hls.loadSource(source.url);
-      hls.attachMedia(video);
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          setStreamError("This episode stopped playing. Try another episode or refresh.");
+    let cancelled = false;
+    if (source.format === "hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
+      // Download the HLS engine only when a viewer actually starts an HLS episode.
+      void import("hls.js").then(({ default: HlsEngine }) => {
+        if (cancelled) return;
+        if (!HlsEngine.isSupported()) {
+          setStreamError("This browser cannot play this episode. Try another browser.");
+          return;
         }
+        hls = new HlsEngine({ enableWorker: true });
+        hls.loadSource(source.url);
+        hls.attachMedia(video);
+        hls.on(HlsEngine.Events.ERROR, (_event, data) => {
+          if (data.fatal) setStreamError("This episode stopped playing. Try another episode or refresh.");
+        });
+      }).catch(() => {
+        if (!cancelled) setStreamError("The video player couldn't load. Please refresh and try again.");
       });
     } else {
       video.src = source.url;
     }
 
     return () => {
+      cancelled = true;
       hls?.destroy();
     };
   }, [source, watchScreenOpen]);

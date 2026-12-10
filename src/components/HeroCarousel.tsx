@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 
+import { Button } from "@/components/ui/button";
 import type { Drama } from "@/lib/drama-types";
 
 
@@ -16,10 +17,10 @@ function slideStyle(offset: number): CSSProperties {
   const side = Math.sign(offset);
   const distance = Math.abs(offset);
   const base: CSSProperties = {
-    height: "453px",
+
     cursor: "pointer",
     transformStyle: "preserve-3d",
-    borderRadius: "20px",
+
     transition: "transform 500ms cubic-bezier(0.23, 1, 0.32, 1), opacity 400ms",
   };
   if (distance === 0) {
@@ -28,7 +29,7 @@ function slideStyle(offset: number): CSSProperties {
       zIndex: 30,
       opacity: 1,
       transform: "translateX(calc(-50% + 0px)) translateY(-50%) translateZ(52px) scale(1) rotateY(0deg)",
-      boxShadow: "rgba(0, 0, 0, 0.9) 0px 8px 40px",
+      boxShadow: "var(--hero-shadow-active)",
     };
   }
   if (distance === 1) {
@@ -37,7 +38,7 @@ function slideStyle(offset: number): CSSProperties {
       zIndex: 20,
       opacity: 1,
       transform: `translateX(calc(-50% + ${side * 340}px)) translateY(-50%) translateZ(-34px) scale(0.92) rotateY(${-side * 26}deg)`,
-      boxShadow: "rgba(0, 0, 0, 0.7) 0px 4px 20px",
+      boxShadow: "var(--hero-shadow-side)",
     };
   }
   if (distance === 2) {
@@ -46,7 +47,7 @@ function slideStyle(offset: number): CSSProperties {
       zIndex: 10,
       opacity: 0.7,
       transform: `translateX(calc(-50% + ${side * 602}px)) translateY(-50%) translateZ(-92px) scale(0.84) rotateY(${-side * 32}deg)`,
-      boxShadow: "rgba(0, 0, 0, 0.7) 0px 4px 20px",
+      boxShadow: "var(--hero-shadow-side)",
     };
   }
   return {
@@ -55,17 +56,17 @@ function slideStyle(offset: number): CSSProperties {
     opacity: 0,
     pointerEvents: "none",
     transform: "translateX(calc(-50% + 0px)) translateY(-50%) translateZ(-150px) scale(0.5) rotateY(0deg)",
-    boxShadow: "rgba(0, 0, 0, 0.7) 0px 4px 20px",
+    boxShadow: "var(--hero-shadow-side)",
   };
 }
 
 const ARROW_CLASS =
-  "hidden md:flex -translate-y-1/2 h-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors absolute top-1/2 w-9 z-40";
+  "hidden md:flex -translate-y-1/2 h-9 items-center justify-center rounded-full bg-ink-foreground/10 hover:bg-ink-foreground/20 text-ink-foreground transition-colors absolute top-1/2 w-9 z-40";
 
 /** The big carousel on the home page; its slides are the dramas the backend features. */
 export function HeroCarousel({ slides }: { slides: Drama[] }) {
   const count = slides.length;
-  const [active, setActive] = useState(Math.min(2, Math.max(count - 1, 0)));
+  const [active, setActive] = useState(0);
   const current = slides[active] ?? slides[0];
   if (!current) return null;
   const go = (step: number) => setActive((value) => (value + step + count) % count);
@@ -73,54 +74,38 @@ export function HeroCarousel({ slides }: { slides: Drama[] }) {
   return (
     <>
       <div
-        className="mx-auto relative w-[340px]"
-        style={{ height: "453px", perspective: "1100px", perspectiveOrigin: "50% 50%" }}
+        className="mx-auto relative h-[360px] w-[270px] sm:h-[453px] sm:w-[340px]"
+        style={{ perspective: "1100px", perspectiveOrigin: "50% 50%" }}
       >
         {slides.map((slide, index) => {
           const offset = offsetOf(index, active, count);
           return (
             <div
               key={slide.slug}
-              className="absolute top-1/2 left-1/2 w-[340px] overflow-hidden"
+              className="absolute top-1/2 left-1/2 h-full w-full overflow-hidden rounded-lg motion-reduce:transition-none"
               style={slideStyle(offset)}
               aria-hidden={Math.abs(offset) > 2}
               onClick={() => setActive(index)}
             >
-              <img
+              {Math.abs(offset) <= 1 && <img
                 className="w-full object-cover"
                 style={{ height: "100%", display: "block" }}
                 alt={slide.title}
                 draggable={false}
-                loading={Math.abs(offset) <= 1 ? "eager" : "lazy"}
+                loading={offset === 0 ? "eager" : "lazy"}
+                fetchPriority={offset === 0 ? "high" : "low"}
+                width={340}
+                height={453}
                 src={slide.poster}
-              />
+              />}
               <div
-                className="absolute inset-0 flex-col justify-end items-center"
-                style={{
-                  background:
-                    "linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 45%, transparent 70%)",
-                  display: "flex",
-                  padding: "16px 14px",
-                }}
+                className="absolute inset-0 flex flex-col justify-end items-center bg-linear-to-t from-ink/50 via-ink/15 to-transparent px-3.5 py-4"
               >
                 {offset === 0 && (
                   <Link
                     to="/drama/$slug"
                     params={{ slug: slide.slug }}
-                    className="items-center w-fit"
-                    style={{
-                      background: "rgb(255, 255, 255)",
-                      border: "none",
-                      borderRadius: "6px",
-                      color: "rgb(0, 0, 0)",
-                      cursor: "pointer",
-                      display: "flex",
-                      gap: "6px",
-                      fontSize: "13px",
-                      fontWeight: 700,
-                      padding: "8px 16px",
-                      textDecoration: "none",
-                    }}
+                    className="flex w-fit items-center gap-1.5 rounded-md bg-ink-foreground px-4 py-2 text-sm font-bold text-ink"
                     onClick={(event) => event.stopPropagation()}
                   >
                     <svg fill="currentColor" height="12" viewBox="0 0 20 20" width="12" aria-hidden="true">
@@ -136,34 +121,36 @@ export function HeroCarousel({ slides }: { slides: Drama[] }) {
       </div>
       <div className="hidden md:block px-4 text-center max-w-[544px]" style={{ margin: "48px auto 0px" }}>
         <div className="items-center justify-center" style={{ height: "30px", display: "flex" }}>
-          <h2 className="text-white font-bold leading-tight line-clamp-1 w-full" style={{ fontSize: "20px" }}>
+          <h2 className="text-ink-foreground font-bold leading-tight line-clamp-1 w-full" style={{ fontSize: "20px" }}>
             {current.title}
           </h2>
         </div>
         <div className="overflow-hidden" style={{ height: "60px", marginTop: "8px" }}>
-          <p className="text-white/50 line-clamp-3 w-full" style={{ fontSize: "13px", lineHeight: "20px" }}>
+          <p className="text-ink-foreground/50 line-clamp-3 w-full" style={{ fontSize: "13px", lineHeight: "20px" }}>
             {current.description}
           </p>
         </div>
       </div>
-      <button className={`${ARROW_CLASS} left-8`} aria-label="Previous" type="button" onClick={() => go(-1)}>
+      <Button variant="ghost" size="icon" className={`${ARROW_CLASS} left-8`} aria-label="Previous" type="button" onClick={() => go(-1)}>
         <svg className="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m15 18-6-6 6-6" />
         </svg>
-      </button>
-      <button className={`${ARROW_CLASS} right-8`} aria-label="Next" type="button" onClick={() => go(1)}>
+      </Button>
+      <Button variant="ghost" size="icon" className={`${ARROW_CLASS} right-8`} aria-label="Next" type="button" onClick={() => go(1)}>
         <svg className="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m9 18 6-6-6-6" />
         </svg>
-      </button>
+      </Button>
       <div className="flex items-center justify-center mt-5 gap-1.5">
         {slides.map((slide, index) => (
-          <button
+          <Button
             key={slide.slug}
+            variant="ghost"
+            size="icon"
             className={
               index === active
-                ? "h-1.5 rounded-full transition-all duration-300 w-5 bg-[#f70367]"
-                : "h-1.5 rounded-full transition-all duration-300 w-1.5 bg-white/25 hover:bg-white/50"
+                ? "h-1.5 p-0 rounded-full transition-all duration-300 w-5 bg-primary"
+                : "h-1.5 p-0 rounded-full transition-all duration-300 w-1.5 bg-ink-foreground/25 hover:bg-ink-foreground/50"
             }
             aria-label={`Go to slide ${index + 1}`}
             aria-current={index === active ? "true" : undefined}

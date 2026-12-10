@@ -10,10 +10,8 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const { getCatalog, getGenres } = await import("@/lib/dramas.server");
-        const [dramas, genres] = await Promise.all([
-          getCatalog().catch(() => []),
-          getGenres().catch(() => []),
-        ]);
+        try {
+        const [dramas, genres] = await Promise.all([getCatalog(), getGenres()]);
         const paths = [
           "/",
           "/browse",
@@ -29,6 +27,13 @@ ${paths.map((path) => `  <url><loc>${escapeXml(`${SITE_URL}${path}`)}</loc></url
         return new Response(xml, {
           headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" },
         });
+        } catch {
+          // Never cache a partial sitemap as though removed entries no longer exist.
+          return new Response("The catalogue is temporarily unavailable. Please retry.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain", "Cache-Control": "no-store", "Retry-After": "60" },
+          });
+        }
       },
     },
   },

@@ -17,8 +17,8 @@ const LIST_TTL = 5 * 60 * 1000;
 const DETAIL_TTL = 5 * 60 * 1000;
 const CACHE_LIMIT = 300;
 const CARD_DESCRIPTION_LIMIT = 260;
-const SHELF_LIMIT = 18;
-const FEATURED_LIMIT = 7;
+const SHELF_LIMIT = 12;
+const FEATURED_LIMIT = 5;
 const GENRE_SHELF_COUNT = 6;
 const GENRE_SHELF_MIN_ITEMS = 4;
 const LATEST_PAGES = [1, 2, 3, 4];
@@ -30,17 +30,23 @@ const SEARCH_FEW_RESULTS = 6;
 type Json = Record<string, unknown>;
 type CacheEntry = { value: unknown; expiresAt: number };
 const cache = new Map<string, CacheEntry>();
+const pending = new Map<string, Promise<unknown>>();
 
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() < hit.expiresAt) return hit.value as T;
-  const value = await load();
-  if (cache.size >= CACHE_LIMIT) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(key, { value, expiresAt: Date.now() + ttlMs });
-  return value;
+  const running = pending.get(key);
+  if (running) return running as Promise<T>;
+  const task = load().then((value) => {
+    if (cache.size >= CACHE_LIMIT) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined) cache.delete(oldest);
+    }
+    cache.set(key, { value, expiresAt: Date.now() + ttlMs });
+    return value;
+  }).finally(() => pending.delete(key));
+  pending.set(key, task);
+  return task;
 }
 
 function upstreamUrl(path: string): string {
@@ -204,7 +210,9 @@ export async function getCatalog(): Promise<Drama[]> {
 }
 
 export async function getHome(): Promise<HomeData> {
-  const { trending, recommended, latest, all } = await getLists();
+  const [{ trending, recommended, latest, all }, genres] = await Promise.all([
+    getLists(), getGenres().catch((): Genre[] => []),
+  ]);
   const counts = new Map<string, number>();
   for (const drama of all) {
     for (const genre of drama.genres) counts.set(genre, (counts.get(genre) ?? 0) + 1);
@@ -225,7 +233,7 @@ export async function getHome(): Promise<HomeData> {
     .filter((shelf) => shelf.items.length > 0);
 
   const featured = (trending.length > 0 ? trending : all).slice(0, FEATURED_LIMIT).map(toCard);
-  return { featured, shelves };
+  return { featured, shelves, genres };
 }
 
 export function getGenres(): Promise<Genre[]> {
@@ -291,9 +299,10 @@ export async function getDramaPage(slug: string): Promise<DramaPage | null> {
   if (!bookId) return null;
 
   const page = await cached<DramaPage | null>(`drama:${bookId}`, DETAIL_TTL, async () => {
-    const [detail, chapters] = await Promise.all([
+    const [detail, chapters, genres] = await Promise.all([
       fetchData(`/api/drama/${bookId}`),
       fetchData(`/api/drama/${bookId}/chapters`),
+      getGenres().catch((): Genre[] => []),
     ]);
     const drama = isObject(detail) ? mapBook({ ...detail, bookId }) : null;
     if (!drama) return null;
@@ -306,6 +315,7 @@ export async function getDramaPage(slug: string): Promise<DramaPage | null> {
     return {
       drama: { ...drama, episodeList, ...(episodes > 0 ? { episodes } : {}) },
       related: related.filter((other) => other.slug !== drama.slug).map(toCard),
+      genres,
     };
   });
   return page;
