@@ -14,6 +14,7 @@ import { linkedGenres } from "@/lib/catalogue-seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { dramaShareUrl, shareDrama } from "@/lib/share";
+import { AdsterraSlot } from "@/components/Adsterra";
 
 const HOME_TITLE = `${SITE_NAME} — Watch Free Short Dramas Online`;
 const HOME_DESCRIPTION =
@@ -85,6 +86,9 @@ function Index() {
         <h1 className="sr-only">{HOME_TITLE}</h1>
         <div className="relative w-full select-none overflow-hidden bg-ink py-8 md:py-12">
           <HeroCarousel slides={home.featured} />
+        </div>
+        <div className="bg-ink px-4 py-2">
+          <AdsterraSlot size="468x60" />
         </div>
         <main className="mx-auto max-w-[1640px] space-y-8 px-4 pb-16 pt-6 md:space-y-10 md:px-[4vw]">
           <HomeShelves home={home} />
