@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SITE_NAME, SITE_URL } from "../lib/site";
 import { UnavailablePage } from "@/components/UnavailablePage";
+import { SocialBar } from "@/components/Adsterra";
 
 function NotFoundComponent() {
   return <UnavailablePage />;
@@ -147,6 +148,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SocialBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

@@ -18,6 +18,7 @@ import { truncateText } from "@/lib/drama-format";
 import { genresQuery } from "@/lib/drama-queries";
 import { Button } from "@/components/ui/button";
 import { UnavailablePage } from "@/components/UnavailablePage";
+import { AdsterraSlot } from "@/components/Adsterra";
 
 type BrowseSearch = { q?: string; genre?: number };
 
@@ -210,6 +211,10 @@ function BrowsePage() {
 
             <div className="mt-8">
               <DramaGrid dramas={dramas} />
+            </div>
+
+            <div className="mt-8">
+              <AdsterraSlot size="320x50" />
             </div>
 
             {related.length > 0 && (

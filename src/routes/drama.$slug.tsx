@@ -18,6 +18,7 @@ import { UnavailablePage } from "@/components/UnavailablePage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { dramaShareUrl, shareDrama } from "@/lib/share";
+import { AdsterraSlot } from "@/components/Adsterra";
 
 export const Route = createFileRoute("/drama/$slug")({
   loader: async ({ context, params }) => {
@@ -277,7 +278,15 @@ function DramaDetail({ slug }: { slug: string }) {
               </ol>
             </section>
           )}
+
+          <div className="mt-8">
+            <AdsterraSlot size="320x50" />
+          </div>
         </div>
+      </div>
+
+      <div className="mt-10">
+        <AdsterraSlot size="468x60" />
       </div>
 
       {related.length > 0 && (
