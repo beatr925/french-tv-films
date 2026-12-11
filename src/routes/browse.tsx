@@ -50,6 +50,8 @@ export const Route = createFileRoute("/browse")({
         { property: "og:type", content: "website" },
         { property: "og:url", content: `${SITE_URL}${path}` },
         { name: "twitter:card", content: "summary" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
         // Search results and failed loads are not pages worth listing in search engines.
         ...(index ? [] : [{ name: "robots", content: "noindex, follow" }]),
       ],

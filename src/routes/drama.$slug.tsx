@@ -15,6 +15,9 @@ import { dramaPageQuery } from "@/lib/drama-queries";
 import { dramaSearchDescription, dramaSearchTitle, linkedGenres } from "@/lib/catalogue-seo";
 import { CatalogueLinks } from "@/components/CatalogueLinks";
 import { UnavailablePage } from "@/components/UnavailablePage";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { dramaShareUrl, shareDrama } from "@/lib/share";
 
 export const Route = createFileRoute("/drama/$slug")({
   loader: async ({ context, params }) => {
@@ -229,7 +232,7 @@ function DramaDetail({ slug }: { slug: string }) {
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               Watch Ep {selectedEpisode}
             </button>
-            <ShareButton title={drama.title} />
+            <ShareButton title={drama.title} slug={drama.slug} />
           </div>
 
           {drama.episodes !== undefined && (
@@ -361,28 +364,26 @@ function Stat({
   );
 }
 
-function ShareButton({ title }: { title: string }) {
+function ShareButton({ title, slug }: { title: string; slug: string }) {
   const [copied, setCopied] = useState(false);
+  const [manualLink, setManualLink] = useState("");
 
   async function share() {
-    const url = window.location.href;
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share({ title, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
+    const url = dramaShareUrl(slug);
+    const result = await shareDrama(title, url);
+    setManualLink(result === "manual" ? url : "");
+    if (result === "copied") {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Visitor cancelled share or clipboard access was denied.
     }
   }
 
   return (
-    <button
+    <div className="flex max-w-full flex-wrap items-center gap-3">
+    <Button
       type="button"
       onClick={() => void share()}
+      aria-live="polite"
       className="inline-flex items-center gap-2 rounded-md bg-ink-foreground/10 px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-ink-foreground/20"
     >
       {copied ? (
@@ -391,7 +392,12 @@ function ShareButton({ title }: { title: string }) {
         <Share2 className="h-4 w-4" aria-hidden="true" />
       )}
       {copied ? "Link copied" : "Share"}
-    </button>
+    </Button>
+    {manualLink && <div className="w-full max-w-sm">
+      <p role="status" className="mb-2 text-sm text-ink-foreground/70">Copy this link to share:</p>
+      <Input aria-label="Share link" readOnly value={manualLink} onFocus={(event) => event.currentTarget.select()} className="text-ink-foreground" />
+    </div>}
+    </div>
   );
 }
 

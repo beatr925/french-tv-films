@@ -24,6 +24,8 @@ export const Route = createFileRoute("/sitemap")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/sitemap` },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/sitemap` }],
   }),

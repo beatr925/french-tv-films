@@ -35,6 +35,7 @@ use the editor.
 - Brand name, URL and tagline come from `src/lib/site.ts`; header, footer, search box and page wrapper from `src/components/SiteHeader.tsx`. Why: one place to rebrand, and every page shares the same navigation.
 - No captured CSS from the imported site remains; every page is styled with Tailwind classes and the `ink-*` and `primary` tokens in `src/styles.css`. Why: unlayered captured CSS overrode Tailwind utilities in shared components.
 - Use Tailwind v4 names (`bg-linear-to-*`). Why: v3 gradient classes render nothing here.
+- Use `src/lib/share.ts` for drama sharing with public site URLs and native, clipboard, then manual-link fallbacks. Why: embedded previews may deny sharing permissions and preview URLs must not be distributed.
 
 ## Drama data
 
