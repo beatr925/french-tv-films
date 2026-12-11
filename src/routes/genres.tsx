@@ -5,7 +5,7 @@ import { genresQuery } from "@/lib/drama-queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { genreOverview } from "@/lib/catalogue-seo";
 
-const TITLE = `Short Drama Genres — Find Your Next Series | ${SITE_NAME}`;
+const TITLE = `Free Short Drama Genres | ${SITE_NAME}`;
 const DESCRIPTION = `Explore short drama genres on ${SITE_NAME}. Compare story themes, browse romance and revenge collections, and find a series with episodes available to watch online.`;
 
 export const Route = createFileRoute("/genres")({

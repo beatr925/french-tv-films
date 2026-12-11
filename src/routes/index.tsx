@@ -5,7 +5,8 @@ import { formatCount } from "@/lib/drama-format";
 import { homeQuery } from "@/lib/drama-queries";
 import type { Drama, HomeData } from "@/lib/drama-types";
 import { HeroCarousel } from "../components/HeroCarousel";
-import { SiteFooter, SiteHeader } from "../components/SiteHeader";
+import { LoadFailed, SiteFooter, SiteHeader } from "../components/SiteHeader";
+import { UnavailablePage } from "@/components/UnavailablePage";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { CatalogueLinks } from "@/components/CatalogueLinks";
 import type { Genre } from "@/lib/drama-types";
@@ -53,6 +54,10 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: SITE_URL },
       { name: "twitter:card", content: "summary" },
+      ...(loaderData?.home.featured[0]?.poster.startsWith("https://") ? [
+        { property: "og:image", content: loaderData.home.featured[0].poster },
+        { name: "twitter:image", content: loaderData.home.featured[0].poster },
+      ] : []),
     ],
     links: [
       { rel: "canonical", href: SITE_URL },
@@ -60,6 +65,11 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: Index,
+  errorComponent: ({ reset }) => {
+    const router = useRouter();
+    return <LoadFailed onRetry={() => { void router.invalidate(); reset(); }} />;
+  },
+  notFoundComponent: () => <UnavailablePage />,
 });
 
 function Index() {
@@ -98,6 +108,11 @@ function Index() {
                 </div>
               ))}
             </dl>
+            <div className="mt-8 max-w-3xl text-sm leading-relaxed text-ink-foreground/65">
+              <h3 className="text-base font-semibold text-ink-foreground">Choosing a short drama series</h3>
+              <p className="mt-3">A genre is a useful starting point, but the story makes the difference. Compare the character's goal and the central conflict in each summary: a romance can also involve a family betrayal, while a fantasy series may revolve around a hidden identity. Follow the genre links on a series page to compare similar stories, or look through its related dramas for a different take on the same theme.</p>
+              <p className="mt-3">Before choosing a long series, check its episode list. A listed episode count describes the series, not how many videos are currently playable; locks identify episodes that aren't available. The <Link to="/sitemap" className="text-primary underline underline-offset-4">A–Z drama index</Link> is useful when you know a title, while <Link to="/browse" className="text-primary underline underline-offset-4">the full short drama catalogue</Link> lets you compare stories before watching.</p>
+            </div>
           </section>
         </main>
         <SiteFooter />
