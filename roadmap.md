@@ -7,3 +7,6 @@
 - [ ] Address audit issues: metadata, organization schema, crawl access and performance
 - [ ] Expand useful catalogue content and contextual internal links
 - [ ] Verify real search, genre navigation, playback and crawler responses
+- [ ] Prioritize relevant supplied keywords over the earlier audit screenshot
+- [ ] Diagnose http://www.dramagin.lovable.app/ and explain the correct public address
+- [ ] Add helpful unavailable-page guidance to valid dramas, genres and search
