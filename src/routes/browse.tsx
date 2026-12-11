@@ -17,6 +17,7 @@ import { genreOverview } from "@/lib/catalogue-seo";
 import { truncateText } from "@/lib/drama-format";
 import { genresQuery } from "@/lib/drama-queries";
 import { Button } from "@/components/ui/button";
+import { UnavailablePage } from "@/components/UnavailablePage";
 
 type BrowseSearch = { q?: string; genre?: number };
 
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/browse")({
   },
   component: BrowsePage,
   errorComponent: BrowseError,
-  notFoundComponent: () => <BrowseMessage title="Page not found" />,
+  notFoundComponent: () => <UnavailablePage />,
 });
 
 function browseSeo(data: BrowseResult | undefined) {

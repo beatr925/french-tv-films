@@ -1,6 +1,17 @@
 import type { Drama, Genre } from "./drama-types";
 import { truncateText } from "./drama-format";
 import { SITE_NAME } from "./site";
+import { rankDramas } from "./drama-search";
+
+/** An old address is only a search hint, never a source of catalogue entries. */
+export function dramaRecoveryQuery(slug: string): string {
+  return slug.replace(/-\d+$/, "").replace(/[-_]+/g, " ").trim().slice(0, 100);
+}
+
+export function recoveryDramas(dramas: Drama[], query: string): Drama[] {
+  const matches = query ? rankDramas(dramas, query) : [];
+  return (matches.length > 0 ? matches : dramas).slice(0, 6);
+}
 
 /** Keep the full title on the page; shorten only the search result label. */
 export function dramaSearchTitle(title: string): string {

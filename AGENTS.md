@@ -49,3 +49,4 @@ use the editor.
 - Resolve homepage data before SSR head generation and preload only its first featured poster; mount images only for visible carousel slides. Why: early main-image discovery without downloading hidden posters.
 - Coalesce concurrent catalogue reads and dynamically load the HLS engine only for started HLS playback. Why: avoid duplicate upstream requests and unnecessary initial JavaScript.
 - Return an uncached 503 when sitemap sources fail, and omit lastmod without authoritative per-page dates. Why: crawlers must not mistake an incomplete catalogue for removed pages.
+- Share unavailable-page recovery through `src/components/UnavailablePage.tsx`, using only current backend listings for suggestions and preserving not-found responses. Why: obsolete links guide visitors to real content without becoming false successful pages.

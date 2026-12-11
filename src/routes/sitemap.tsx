@@ -4,7 +4,7 @@ import { LoadFailed, SitePage } from "@/components/SiteHeader";
 import { browseQuery, genresQuery } from "@/lib/drama-queries";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const TITLE = `All Series & Genres — Site Index | ${SITE_NAME}`;
+const TITLE = `Short Drama A–Z Index | ${SITE_NAME}`;
 const DESCRIPTION = `Find short drama titles in the ${SITE_NAME} A–Z series index. Open a series to read its story, check available episodes or explore collections by genre.`;
 const LINK = "text-sm text-ink-foreground/70 transition-colors hover:text-primary";
 

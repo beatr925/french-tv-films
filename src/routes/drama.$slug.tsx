@@ -14,6 +14,7 @@ import { formatCount, truncateText } from "@/lib/drama-format";
 import { dramaPageQuery } from "@/lib/drama-queries";
 import { dramaSearchDescription, dramaSearchTitle, linkedGenres } from "@/lib/catalogue-seo";
 import { CatalogueLinks } from "@/components/CatalogueLinks";
+import { UnavailablePage } from "@/components/UnavailablePage";
 
 export const Route = createFileRoute("/drama/$slug")({
   loader: async ({ context, params }) => {
@@ -395,22 +396,8 @@ function ShareButton({ title }: { title: string }) {
 }
 
 function DramaNotFound() {
-  return (
-    <PageShell>
-      <div className="mx-auto max-w-md py-20 text-center">
-        <h1 className="text-2xl font-bold">We couldn't find that drama</h1>
-        <p className="mt-3 text-sm text-ink-foreground/60">
-          It may have been removed, or the link is incorrect.
-        </p>
-        <Link
-          to="/browse"
-          className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-strong"
-        >
-          Browse all dramas
-        </Link>
-      </div>
-    </PageShell>
-  );
+  const { slug } = Route.useParams();
+  return <UnavailablePage slug={slug} />;
 }
 
 function DramaError({ reset }: ErrorComponentProps) {

@@ -34,6 +34,8 @@ export function CatalogueLinks({ dramas, genres }: { dramas: Drama[]; genres: Ge
         <Link to="/genres" className={LINK}>compare every genre</Link> or use the{" "}
         <Link to="/sitemap" className={LINK}>A–Z series index</Link> to find a title.
         Available videos play here in your browser, without a separate app or an account.
+        For free short dramas that suit a quick break, compare a series' story and episode list;
+        a longer episode count does not mean every episode is currently available.
       </p>
     </section>
   );
