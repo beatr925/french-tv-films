@@ -12,6 +12,8 @@ import { CatalogueLinks } from "@/components/CatalogueLinks";
 import type { Genre } from "@/lib/drama-types";
 import { linkedGenres } from "@/lib/catalogue-seo";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { dramaShareUrl, shareDrama } from "@/lib/share";
 
 const HOME_TITLE = `${SITE_NAME} — Watch Free Short Dramas Online`;
 const HOME_DESCRIPTION =
@@ -53,7 +55,9 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: HOME_DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: SITE_URL },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: loaderData?.home.featured[0]?.poster.startsWith("https://") ? "summary_large_image" : "summary" },
+      { name: "twitter:title", content: HOME_TITLE },
+      { name: "twitter:description", content: HOME_DESCRIPTION },
       ...(loaderData?.home.featured[0]?.poster.startsWith("https://") ? [
         { property: "og:image", content: loaderData.home.featured[0].poster },
         { name: "twitter:image", content: loaderData.home.featured[0].poster },
@@ -256,6 +260,7 @@ function DramaCard({
   onToggleSaved: (slug: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [manualLink, setManualLink] = useState("");
 
   useEffect(() => {
     if (!copied) return;
@@ -264,24 +269,10 @@ function DramaCard({
   }, [copied]);
 
   async function share() {
-    const url = new URL(`/drama/${encodeURIComponent(drama.slug)}`, window.location.origin).href;
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share({ title: drama.title, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch (error) {
-      // Closing the share sheet is not a failure; anything else falls back to copying.
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      try {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-      } catch {
-        window.prompt("Copy this link", url);
-      }
-    }
+    const url = dramaShareUrl(drama.slug);
+    const result = await shareDrama(drama.title, url);
+    setManualLink(result === "manual" ? url : "");
+    if (result === "copied") setCopied(true);
   }
 
   return (
@@ -314,6 +305,7 @@ function DramaCard({
                 </div>
               </div>
               <div className={"mt-1.5 [&]:text-left [padding-left:0.125rem] [padding-right:0.125rem]"}>
+                {manualLink && <><p role="status" className="text-xs text-ink-foreground/70">Copy this link to share:</p><Input aria-label="Share link" readOnly value={manualLink} onFocus={(event) => event.currentTarget.select()} className="mt-1 text-ink-foreground" /></>}
                 <h3 className={"text-ink-foreground/90 text-xs sm:text-sm font-medium leading-tight line-clamp-2 h-[2.5em] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [overflow:hidden]"}>
                   <Link className={"hover:text-ink-foreground transition-colors"} to="/drama/$slug" params={{ slug: drama.slug }}>{drama.title}</Link>
                 </h3>

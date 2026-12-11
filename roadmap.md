@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Verify page metadata and complete social cards; repair drama sharing with minimal changes
+
 - [x] Load home page, search, genres, site index and playback from the Cloudflare backend; remove the built-in drama list
 - [x] Rebrand to "Dramagin": uploaded image as logo and favicon; remove Shortical branding and links to shortical
 - [ ] Owner's backend must supply missing playable episodes and working direct search; the app uses intelligent catalogue search meanwhile
